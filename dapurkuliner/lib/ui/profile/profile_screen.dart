@@ -1,0 +1,1176 @@
+import 'dart:io';
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_typography.dart';
+import '../../core/widgets/custom_image.dart';
+import '../../core/widgets/brand_logo.dart';
+import '../../core/widgets/pill_button.dart';
+import '../../data/models/menu_item.dart';
+import '../../data/repositories/menu_repository.dart';
+import '../../data/repositories/user_repository.dart';
+import '../about/about_screen.dart';
+import '../auth/auth_screen.dart';
+import 'widgets/edit_profile_modal.dart';
+
+class ProfileScreen extends StatefulWidget {
+  const ProfileScreen({super.key});
+
+  @override
+  State<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends State<ProfileScreen> {
+  bool _isLoggingOut = false;
+
+  void _handleLogout() async {
+    setState(() => _isLoggingOut = true);
+    await Future.delayed(const Duration(milliseconds: 700));
+    if (!mounted) return;
+
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(builder: (_) => const AuthScreen()),
+      (route) => false,
+    );
+  }
+
+  void _showEditProfileModal() {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => const EditProfileModal(),
+    );
+  }
+
+  void _showMenuItemDetailModal(MenuItem item) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => Container(
+        height: MediaQuery.of(context).size.height * 0.75,
+        decoration: const BoxDecoration(
+          color: AppColors.surfaceContainer,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+          border: Border(top: BorderSide(color: AppColors.borderHairline)),
+        ),
+        child: Column(
+          children: [
+            const SizedBox(height: 12),
+            Container(
+              width: 44,
+              height: 4,
+              decoration: BoxDecoration(
+                color: AppColors.surfaceVariant,
+                borderRadius: BorderRadius.circular(9999),
+              ),
+            ),
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Product Image
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(20),
+                      child: Stack(
+                        children: [
+                          CustomImage(
+                            imageUrl: item.imageUrl,
+                            height: 220,
+                            width: double.infinity,
+                          ),
+                          Positioned(
+                            top: 12,
+                            right: 12,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                              decoration: BoxDecoration(
+                                color: AppColors.surfaceBase.withValues(alpha: 0.88),
+                                borderRadius: BorderRadius.circular(9999),
+                                border: Border.all(color: AppColors.borderHairline),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Container(
+                                    width: 6,
+                                    height: 6,
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      color: item.isAvailable ? AppColors.success : AppColors.error,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 5),
+                                  Text(
+                                    item.isAvailable ? 'Tersedia' : 'Habis',
+                                    style: AppTypography.labelSm.copyWith(
+                                      color: item.isAvailable ? AppColors.success : AppColors.error,
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 11,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          Positioned(
+                            top: 12,
+                            left: 12,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                              decoration: BoxDecoration(
+                                color: AppColors.surfaceContainerLowest.withValues(alpha: 0.88),
+                                borderRadius: BorderRadius.circular(9999),
+                                border: Border.all(color: AppColors.borderHairline),
+                              ),
+                              child: Text(
+                                item.code,
+                                style: AppTypography.labelSm.copyWith(
+                                  color: AppColors.textPrimary,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+
+                    // Badges: Category & Partner
+                    Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                          decoration: BoxDecoration(
+                            color: AppColors.primaryContainer.withValues(alpha: 0.18),
+                            borderRadius: BorderRadius.circular(9999),
+                          ),
+                          child: Text(
+                            item.category,
+                            style: AppTypography.labelSm.copyWith(
+                              color: AppColors.primaryContainer,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                          decoration: BoxDecoration(
+                            color: AppColors.surfaceElevated,
+                            borderRadius: BorderRadius.circular(9999),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(Icons.storefront, size: 13, color: AppColors.secondary),
+                              const SizedBox(width: 4),
+                              Text(
+                                item.restaurantName,
+                                style: AppTypography.labelSm.copyWith(color: AppColors.secondary),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+
+                    // Item Name
+                    Text(
+                      item.name,
+                      style: AppTypography.headlineMd.copyWith(fontSize: 22),
+                    ),
+                    const SizedBox(height: 16),
+                    const Divider(),
+                    const SizedBox(height: 16),
+
+                    // Description
+                    Text('Tentang Menu & Informasi', style: AppTypography.headlineSm),
+                    const SizedBox(height: 6),
+                    Text(
+                      item.description.isNotEmpty
+                          ? item.description
+                          : 'Hidangan istimewa racikan mitra UMKM pilihan Dapur Kuliner Depok yang diolah higienis dengan resep otentik.',
+                      style: AppTypography.bodyMd.copyWith(color: AppColors.textSecondary, height: 1.5),
+                    ),
+                    const SizedBox(height: 18),
+
+                    // Price Container
+                    Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: AppColors.surfaceElevated,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: AppColors.borderHairline),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text('Harga Satuan', style: AppTypography.labelSm),
+                              const SizedBox(height: 2),
+                              Text(
+                                item.formattedPrice,
+                                style: AppTypography.headlineSm.copyWith(
+                                  color: AppColors.primaryContainer,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ],
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                            decoration: BoxDecoration(
+                              color: AppColors.surfaceContainer,
+                              borderRadius: BorderRadius.circular(9999),
+                            ),
+                            child: Row(
+                              children: [
+                                const Icon(Icons.verified, size: 14, color: AppColors.secondary),
+                                const SizedBox(width: 4),
+                                Text(
+                                  'Higienis & Halal',
+                                  style: AppTypography.labelSm.copyWith(color: AppColors.secondary),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+
+                    // Action Button
+                    PillButton(
+                      text: item.isAvailable ? 'Pesan Menu Sekarang' : 'Menu Sedang Habis',
+                      leadingIcon: item.isAvailable ? Icons.shopping_bag_outlined : Icons.block,
+                      height: 50,
+                      onPressed: item.isAvailable
+                          ? () {
+                              Navigator.pop(context);
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  backgroundColor: AppColors.surfaceElevated,
+                                  behavior: SnackBarBehavior.floating,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(9999),
+                                  ),
+                                  content: Text(
+                                    'Menghubungkan ke ${item.restaurantName} untuk ${item.name}...',
+                                    style: AppTypography.bodySm,
+                                  ),
+                                ),
+                              );
+                            }
+                          : null,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final userRepo = context.watch<UserRepository>();
+    final menuRepo = context.watch<MenuRepository>();
+    final profile = userRepo.profile;
+    final publishedItems = menuRepo.publishedItems;
+
+    // Filter favorite items dynamically based on:
+    // 1. Saved status in UserRepository
+    // 2. Synchronized favorite categories in profile
+    final favoriteItems = publishedItems.where((item) {
+      final isSaved = userRepo.isFavorite(item.id);
+      final matchesPreference = profile.favoriteCategories.isEmpty ||
+          profile.favoriteCategories.contains(item.category);
+      return isSaved && matchesPreference;
+    }).toList();
+
+    // If no favorited items match, show recommended items from favorite categories as fallback
+    final displayItems = favoriteItems.isNotEmpty
+        ? favoriteItems
+        : (profile.favoriteCategories.isNotEmpty
+            ? publishedItems
+                .where((item) => profile.favoriteCategories.contains(item.category))
+                .toList()
+            : publishedItems);
+
+    return Scaffold(
+      backgroundColor: AppColors.surfaceBase,
+      body: CustomScrollView(
+        slivers: [
+          // Header Bar
+          SliverAppBar(
+            pinned: true,
+            backgroundColor: AppColors.surfaceBase.withValues(alpha: 0.9),
+            elevation: 0,
+            toolbarHeight: 64,
+            titleSpacing: 20,
+            title: Row(
+              children: [
+                const BrandLogo(size: 28),
+                const SizedBox(width: 8),
+                Text(
+                  'DAPUR KULINER',
+                  style: AppTypography.headlineSm.copyWith(
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 0.5,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text('|', style: AppTypography.bodySm.copyWith(color: AppColors.borderHairline)),
+                const SizedBox(width: 8),
+                Text(
+                  'Profile',
+                  style: AppTypography.labelMd.copyWith(color: AppColors.textSecondary),
+                ),
+              ],
+            ),
+            actions: [
+              IconButton(
+                icon: Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    color: AppColors.surfaceElevated,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: AppColors.borderHairline),
+                  ),
+                  child: const Icon(Icons.help_outline, size: 18, color: AppColors.textSecondary),
+                ),
+                onPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const AboutScreen()),
+                  );
+                },
+              ),
+              const SizedBox(width: 12),
+            ],
+          ),
+
+          // Profile Content
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const SizedBox(height: 12),
+
+                  // Profile Identity Card
+                  Container(
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      color: AppColors.surfaceContainerLow,
+                      borderRadius: BorderRadius.circular(24),
+                      border: Border.all(color: AppColors.borderHairline),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.35),
+                          blurRadius: 16,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      children: [
+                        Row(
+                          children: [
+                            // Avatar with gradient ring & badge (tap to edit)
+                            GestureDetector(
+                              onTap: _showEditProfileModal,
+                              child: Stack(
+                                children: [
+                                  Container(
+                                    width: 68,
+                                    height: 68,
+                                    padding: const EdgeInsets.all(2.5),
+                                    decoration: const BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      gradient: LinearGradient(
+                                        colors: [
+                                          AppColors.primaryContainer,
+                                          AppColors.secondary,
+                                          AppColors.primary,
+                                        ],
+                                        begin: Alignment.bottomLeft,
+                                        end: Alignment.topRight,
+                                      ),
+                                    ),
+                                    child: ClipRRect(
+                                      borderRadius: BorderRadius.circular(9999),
+                                      child: profile.avatarPath.isNotEmpty &&
+                                              !profile.avatarPath.startsWith('http') &&
+                                              File(profile.avatarPath).existsSync()
+                                          ? Image.file(
+                                              File(profile.avatarPath),
+                                              fit: BoxFit.cover,
+                                              width: double.infinity,
+                                              height: double.infinity,
+                                            )
+                                          : CustomImage(
+                                              imageUrl: profile.avatarUrl,
+                                              fit: BoxFit.cover,
+                                            ),
+                                    ),
+                                  ),
+                                  Positioned(
+                                    bottom: 0,
+                                    right: 0,
+                                    child: Container(
+                                      width: 22,
+                                      height: 22,
+                                      decoration: BoxDecoration(
+                                        color: AppColors.primaryContainer,
+                                        shape: BoxShape.circle,
+                                        border: Border.all(color: AppColors.surfaceContainerLow, width: 2),
+                                      ),
+                                      child: const Center(
+                                        child: Icon(Icons.stars, size: 12, color: AppColors.actionLight),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 16),
+
+                            // Name & Info
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: Text(
+                                          profile.name,
+                                          style: AppTypography.headlineLgMobile.copyWith(
+                                            fontSize: 18,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                      GestureDetector(
+                                        onTap: _showEditProfileModal,
+                                        child: Container(
+                                          padding: const EdgeInsets.all(5),
+                                          decoration: BoxDecoration(
+                                            color: AppColors.surfaceElevated,
+                                            shape: BoxShape.circle,
+                                            border: Border.all(color: AppColors.borderHairline),
+                                          ),
+                                          child: const Icon(
+                                            Icons.edit_outlined,
+                                            size: 15,
+                                            color: AppColors.primaryContainer,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    profile.email,
+                                    style: AppTypography.bodySm,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Wrap(
+                                    spacing: 8,
+                                    runSpacing: 6,
+                                    crossAxisAlignment: WrapCrossAlignment.center,
+                                    children: [
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                                        decoration: BoxDecoration(
+                                          color: AppColors.surfaceElevated,
+                                          borderRadius: BorderRadius.circular(9999),
+                                        ),
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            const Icon(Icons.local_fire_department,
+                                                size: 13, color: AppColors.secondary),
+                                            const SizedBox(width: 4),
+                                            Text(
+                                              profile.isGuest
+                                                  ? 'Mode Tamu Aktif'
+                                                  : 'Penjelajah Dapur Kuliner',
+                                              style: AppTypography.labelSm.copyWith(
+                                                color: AppColors.secondary,
+                                                fontWeight: FontWeight.bold,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      InkWell(
+                                        onTap: _showEditProfileModal,
+                                        borderRadius: BorderRadius.circular(9999),
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                                          decoration: BoxDecoration(
+                                            color: AppColors.primaryContainer.withValues(alpha: 0.15),
+                                            borderRadius: BorderRadius.circular(9999),
+                                            border: Border.all(
+                                              color: AppColors.primaryContainer.withValues(alpha: 0.35),
+                                            ),
+                                          ),
+                                          child: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              const Icon(Icons.edit, size: 11, color: AppColors.primaryContainer),
+                                              const SizedBox(width: 4),
+                                              Text(
+                                                'Edit Profil',
+                                                style: AppTypography.labelSm.copyWith(
+                                                  color: AppColors.primaryContainer,
+                                                  fontWeight: FontWeight.bold,
+                                                  fontSize: 11,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 18),
+
+                        // Dynamic Stats Bar connected to state
+                        Container(
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          decoration: BoxDecoration(
+                            color: AppColors.surfaceContainer.withValues(alpha: 0.6),
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(color: AppColors.borderHairline),
+                          ),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: _buildProfileStat(
+                                  userRepo.savedCount.toString(),
+                                  'UMKM Disimpan',
+                                ),
+                              ),
+                              Container(width: 1, height: 28, color: AppColors.borderHairline),
+                              Expanded(
+                                child: _buildProfileStat(
+                                  userRepo.reviewsCount.toString(),
+                                  'Ulasan Menu',
+                                ),
+                              ),
+                              Container(width: 1, height: 28, color: AppColors.borderHairline),
+                              Expanded(
+                                child: _buildProfileStat(
+                                  userRepo.collectionsCount.toString(),
+                                  'Koleksi Kategori',
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+
+                  // Curated Collection & Saved Spots Section (Dynamic Live Feed)
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Row(
+                        children: [
+                          const Icon(Icons.bookmark, color: AppColors.primaryContainer, size: 20),
+                          const SizedBox(width: 8),
+                          Text('Koleksi & Restoran Favorit', style: AppTypography.headlineMd),
+                        ],
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: AppColors.primaryContainer.withValues(alpha: 0.15),
+                          borderRadius: BorderRadius.circular(9999),
+                        ),
+                        child: Text(
+                          '${displayItems.length} Terpilih',
+                          style: AppTypography.labelSm.copyWith(
+                            color: AppColors.primaryContainer,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    'Daftar menu tersimpan yang disaring berdasarkan preferensi kategori aktif.',
+                    style: AppTypography.bodySm.copyWith(fontSize: 11),
+                  ),
+                  const SizedBox(height: 12),
+
+                  // Horizontal Saved Spots Cards from dynamic data
+                  if (displayItems.isEmpty)
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(24),
+                      decoration: BoxDecoration(
+                        color: AppColors.surfaceContainerLow,
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: AppColors.borderHairline),
+                      ),
+                      child: Column(
+                        children: [
+                          const Icon(Icons.bookmark_border, size: 36, color: AppColors.textSecondary),
+                          const SizedBox(height: 8),
+                          Text('Belum Ada Menu Favorit', style: AppTypography.headlineSm.copyWith(fontSize: 15)),
+                          const SizedBox(height: 4),
+                          Text(
+                            'Aktifkan preferensi kategori di bawah atau simpan menu dari beranda.',
+                            textAlign: TextAlign.center,
+                            style: AppTypography.bodySm.copyWith(fontSize: 11),
+                          ),
+                        ],
+                      ),
+                    )
+                  else
+                    SizedBox(
+                      height: 215,
+                      child: ListView.separated(
+                        scrollDirection: Axis.horizontal,
+                        itemCount: displayItems.length,
+                        separatorBuilder: (_, __) => const SizedBox(width: 14),
+                        itemBuilder: (context, index) {
+                          final item = displayItems[index];
+                          final isFav = userRepo.isFavorite(item.id);
+
+                          return _buildDynamicSavedSpotCard(
+                            item: item,
+                            isFavorite: isFav,
+                            onToggleFavorite: () {
+                              userRepo.toggleFavorite(item.id);
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  backgroundColor: AppColors.surfaceElevated,
+                                  duration: const Duration(milliseconds: 1500),
+                                  behavior: SnackBarBehavior.floating,
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(9999)),
+                                  content: Text(
+                                    isFav
+                                        ? '${item.name} dihapus dari favorit.'
+                                        : '${item.name} disimpan ke favorit.',
+                                    style: AppTypography.bodySm,
+                                  ),
+                                ),
+                              );
+                            },
+                            onTap: () => _showMenuItemDetailModal(item),
+                          );
+                        },
+                      ),
+                    ),
+                  const SizedBox(height: 24),
+
+                  // Culinary Discovery Preferences Card
+                  Row(
+                    children: [
+                      const Icon(Icons.room_preferences, color: AppColors.primaryContainer, size: 20),
+                      const SizedBox(width: 8),
+                      Text('Preferensi Kuliner', style: AppTypography.headlineMd),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+
+                  Container(
+                    padding: const EdgeInsets.all(18),
+                    decoration: BoxDecoration(
+                      color: AppColors.surfaceContainerLow,
+                      borderRadius: BorderRadius.circular(24),
+                      border: Border.all(color: AppColors.borderHairline),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Preferred Categories (Directly affects feed)
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Row(
+                              children: [
+                                const Icon(Icons.restaurant, size: 18, color: AppColors.textSecondary),
+                                const SizedBox(width: 6),
+                                Text('Kategori Kuliner Favorit', style: AppTypography.headlineSm),
+                              ],
+                            ),
+                            Text(
+                              '${profile.favoriteCategories.length} Aktif',
+                              style: AppTypography.labelSm.copyWith(color: AppColors.primaryContainer),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'Memilih kategori akan otomatis memfilter feed menu di halaman ini dan Beranda.',
+                          style: AppTypography.bodySm,
+                        ),
+                        const SizedBox(height: 12),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            'Makanan Berat',
+                            'Jajanan',
+                            'Minuman',
+                            'Frozen Food',
+                          ].map((cat) {
+                            final isSelected = profile.favoriteCategories.contains(cat);
+                            return GestureDetector(
+                              onTap: () {
+                                final updated = List<String>.from(profile.favoriteCategories);
+                                if (updated.contains(cat)) {
+                                  updated.remove(cat);
+                                } else {
+                                  updated.add(cat);
+                                }
+                                userRepo.updateFavoriteCategories(updated);
+                              },
+                              child: AnimatedContainer(
+                                duration: const Duration(milliseconds: 200),
+                                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                                decoration: BoxDecoration(
+                                  color: isSelected
+                                      ? AppColors.primaryContainer
+                                      : AppColors.surfaceElevated,
+                                  borderRadius: BorderRadius.circular(9999),
+                                  border: Border.all(
+                                    color: isSelected
+                                        ? Colors.transparent
+                                        : AppColors.borderHairline,
+                                  ),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    if (isSelected) ...[
+                                      const Icon(Icons.check, size: 14, color: AppColors.actionLight),
+                                      const SizedBox(width: 4),
+                                    ],
+                                    Text(
+                                      cat,
+                                      style: AppTypography.labelMd.copyWith(
+                                        color: isSelected
+                                            ? AppColors.actionLight
+                                            : AppColors.textSecondary,
+                                        fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            );
+                          }).toList(),
+                        ),
+                        const SizedBox(height: 20),
+                        const Divider(),
+                        const SizedBox(height: 16),
+
+                        // Notification Toggle
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Expanded(
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Icon(Icons.notifications_active,
+                                      size: 20, color: AppColors.textSecondary),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text('Notifikasi Restoran Baru', style: AppTypography.headlineSm),
+                                        const SizedBox(height: 2),
+                                        Text(
+                                          'Kabar pembukaan tempat makan autentik di sekitar',
+                                          style: AppTypography.bodySm,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Switch(
+                              value: profile.enableNewRestaurantNotif,
+                              activeColor: AppColors.primaryContainer,
+                              onChanged: (val) => userRepo.toggleNotification(val),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+
+                  // App & Account Settings List
+                  Row(
+                    children: [
+                      const Icon(Icons.settings, color: AppColors.primaryContainer, size: 20),
+                      const SizedBox(width: 8),
+                      Text('Pengaturan & Akun', style: AppTypography.headlineMd),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+
+                  Container(
+                    decoration: BoxDecoration(
+                      color: AppColors.surfaceContainerLow,
+                      borderRadius: BorderRadius.circular(24),
+                      border: Border.all(color: AppColors.borderHairline),
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: Column(
+                      children: [
+                        ListTile(
+                          leading: const CircleAvatar(
+                            backgroundColor: AppColors.surfaceContainerHigh,
+                            child: Icon(Icons.badge, size: 20, color: AppColors.textSecondary),
+                          ),
+                          title: Text('Mode Akun Aplikasi', style: AppTypography.headlineSm),
+                          subtitle: Text(
+                            profile.isGuest
+                                ? 'Mode Tamu (Klik untuk beralih ke Akun)'
+                                : 'Terdaftar (Sincron Cloud)',
+                            style: AppTypography.bodySm,
+                          ),
+                          trailing: const Icon(Icons.chevron_right, color: AppColors.textSecondary),
+                          onTap: () {
+                            userRepo.setGuestMode(!profile.isGuest);
+                          },
+                        ),
+                        const Divider(height: 1),
+                        ListTile(
+                          leading: const CircleAvatar(
+                            backgroundColor: AppColors.surfaceContainerHigh,
+                            child: Icon(Icons.location_on, size: 20, color: AppColors.textSecondary),
+                          ),
+                          title: Text('Pengaturan Lokasi GPS & Privasi', style: AppTypography.headlineSm),
+                          subtitle: Text('Akurasi tinggi saat aplikasi digunakan', style: AppTypography.bodySm),
+                          trailing: const Icon(Icons.chevron_right, color: AppColors.textSecondary),
+                          onTap: () {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                backgroundColor: AppColors.surfaceElevated,
+                                content: Text('GPS aktif: Tanah Baru, Beji, Depok', style: AppTypography.bodySm),
+                              ),
+                            );
+                          },
+                        ),
+                        const Divider(height: 1),
+                        ListTile(
+                          leading: const CircleAvatar(
+                            backgroundColor: AppColors.surfaceContainerHigh,
+                            child: Icon(Icons.help_center, size: 20, color: AppColors.textSecondary),
+                          ),
+                          title: Text('Pusat Bantuan & Tanya Jawab', style: AppTypography.headlineSm),
+                          subtitle: Text('Panduan kurasi, sistem penilaian resto', style: AppTypography.bodySm),
+                          trailing: const Icon(Icons.chevron_right, color: AppColors.textSecondary),
+                          onTap: () {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                backgroundColor: AppColors.surfaceElevated,
+                                content: Text('Membuka pusat bantuan Dapur Kuliner...', style: AppTypography.bodySm),
+                              ),
+                            );
+                          },
+                        ),
+                        const Divider(height: 1),
+                        ListTile(
+                          leading: Container(
+                            width: 40,
+                            height: 40,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: AppColors.primaryContainer.withValues(alpha: 0.15),
+                            ),
+                            child: const Icon(Icons.info, size: 20, color: AppColors.primaryContainer),
+                          ),
+                          title: Text('Tentang Dapur Kuliner & Visi Misi', style: AppTypography.headlineSm),
+                          subtitle: Text('Informasi UMKM, latar belakang, dan visi misi', style: AppTypography.bodySm),
+                          trailing: const Icon(Icons.chevron_right, color: AppColors.textSecondary),
+                          onTap: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute(builder: (_) => const AboutScreen()),
+                            );
+                          },
+                        ),
+                        const Divider(height: 1),
+
+                        // Paspor Kurator Badge
+                        Container(
+                          margin: const EdgeInsets.all(14),
+                          padding: const EdgeInsets.all(14),
+                          decoration: BoxDecoration(
+                            gradient: const LinearGradient(
+                              colors: [AppColors.surfaceElevated, AppColors.surfaceContainer],
+                            ),
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(color: AppColors.borderHairline),
+                          ),
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 40,
+                                height: 40,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: AppColors.secondaryContainer.withValues(alpha: 0.2),
+                                ),
+                                child: const Icon(Icons.verified, size: 22, color: AppColors.secondary),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text('Paspor Kurator Kuliner', style: AppTypography.labelLg),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      'Kunjungi 2 restoran baru lagi untuk membuka lencana Omakase Master.',
+                                      style: AppTypography.bodySm,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+
+                  // Logout Action
+                  Container(
+                    width: double.infinity,
+                    height: 50,
+                    decoration: BoxDecoration(
+                      color: AppColors.surfaceContainerLow,
+                      borderRadius: BorderRadius.circular(9999),
+                      border: Border.all(color: AppColors.borderHairline),
+                    ),
+                    child: TextButton.icon(
+                      style: TextButton.styleFrom(
+                        foregroundColor: AppColors.error,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(9999)),
+                      ),
+                      icon: _isLoggingOut
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.error),
+                            )
+                          : const Icon(Icons.logout, size: 20),
+                      label: Text(
+                        _isLoggingOut ? 'Memproses Keluar...' : 'Keluar dari Akun',
+                        style: AppTypography.labelLg.copyWith(color: AppColors.error),
+                      ),
+                      onPressed: _isLoggingOut ? null : _handleLogout,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Center(
+                    child: Text(
+                      'DAPUR KULINER • Platform Promosi Digital UMKM Kuliner Lokal',
+                      style: AppTypography.labelSm.copyWith(fontSize: 10),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                  const SizedBox(height: 32),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildProfileStat(String value, String label) {
+    return Column(
+      children: [
+        Text(
+          value,
+          style: AppTypography.headlineMd.copyWith(fontWeight: FontWeight.bold),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          label,
+          style: AppTypography.labelSm.copyWith(fontSize: 11),
+          textAlign: TextAlign.center,
+        ),
+      ],
+    );
+  }
+
+  Widget _buildDynamicSavedSpotCard({
+    required MenuItem item,
+    required bool isFavorite,
+    required VoidCallback onToggleFavorite,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: 195,
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: AppColors.surfaceContainerLow,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: AppColors.borderHairline),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.25),
+              blurRadius: 10,
+              offset: const Offset(0, 3),
+            ),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(14),
+              child: Stack(
+                children: [
+                  CustomImage(
+                    imageUrl: item.imageUrl,
+                    height: 105,
+                    width: double.infinity,
+                  ),
+                  // Availability badge (Top Left)
+                  Positioned(
+                    top: 6,
+                    left: 6,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: AppColors.surfaceBase.withValues(alpha: 0.88),
+                        borderRadius: BorderRadius.circular(9999),
+                      ),
+                      child: Text(
+                        item.code,
+                        style: AppTypography.labelSm.copyWith(
+                          fontSize: 9,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                    ),
+                  ),
+                  // Bookmark button (Top Right)
+                  Positioned(
+                    top: 6,
+                    right: 6,
+                    child: GestureDetector(
+                      onTap: onToggleFavorite,
+                      child: Container(
+                        width: 28,
+                        height: 28,
+                        decoration: BoxDecoration(
+                          color: AppColors.surfaceBase.withValues(alpha: 0.88),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          isFavorite ? Icons.bookmark : Icons.bookmark_outline,
+                          size: 16,
+                          color: isFavorite ? AppColors.primaryContainer : AppColors.textSecondary,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 8),
+
+            // Item Name
+            Text(
+              item.name,
+              style: AppTypography.headlineSm.copyWith(fontSize: 13),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            const SizedBox(height: 2),
+
+            // Mitra UMKM
+            Row(
+              children: [
+                const Icon(Icons.storefront, size: 12, color: AppColors.textSecondary),
+                const SizedBox(width: 4),
+                Expanded(
+                  child: Text(
+                    item.restaurantName,
+                    style: AppTypography.bodySm.copyWith(fontSize: 11),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+            ),
+            const Spacer(),
+
+            // Category & Formatted Price
+            Container(
+              padding: const EdgeInsets.only(top: 6),
+              decoration: const BoxDecoration(
+                border: Border(top: BorderSide(color: AppColors.borderHairline)),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    item.category,
+                    style: AppTypography.labelSm.copyWith(
+                      color: AppColors.secondary,
+                      fontSize: 10,
+                    ),
+                  ),
+                  Text(
+                    item.formattedPrice,
+                    style: AppTypography.labelMd.copyWith(
+                      color: AppColors.primaryContainer,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

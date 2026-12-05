@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <!-- Glowing circular background subtle halo -->
+  <circle cx="256" cy="256" r="230" fill="#F4612D" fill-opacity="0.08"/>
+  <circle cx="256" cy="256" r="216" stroke="#F4612D" stroke-opacity="0.35" stroke-width="4" stroke-dasharray="12 8"/>
+  <circle cx="256" cy="256" r="196" stroke="#F4612D" stroke-width="2.5" stroke-opacity="0.7"/>
+
+  <!-- Kitchen Flame / Warm cooking fire rising from bottom -->
+  <path d="M256 120 C275 165 315 205 315 250 C315 292 288 322 256 322 C224 322 197 292 197 250 C197 218 220 180 256 120 Z" fill="#F4612D" opacity="0.95"/>
+  <path d="M256 168 C268 198 290 225 290 255 C290 282 274 300 256 300 C238 300 222 282 222 255 C222 232 236 205 256 168 Z" fill="#FFA726"/>
+
+  <!-- Chef Cloche / Wok Pan silhouette in pristine white -->
+  <path d="M144 280 C144 280 160 210 256 210 C352 210 368 280 368 280 L144 280 Z" fill="#FFFFFF" fill-opacity="0.12"/>
+  
+  <!-- Classic Dapur Wok Pan Arc & Rim -->
+  <path d="M136 295 C156 375 356 375 376 295 C380 280 366 270 350 270 L162 270 C146 270 132 280 136 295 Z" fill="#FFFFFF"/>
+  
+  <!-- Wok handles on left and right -->
+  <path d="M124 282 C108 282 104 298 118 306 C126 310 138 304 138 294" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round"/>
+  <path d="M388 282 C404 282 408 298 394 306 C386 310 374 304 374 294" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round"/>
+
+  <!-- Crossed Spoon and Spatula / Fork behind or above -->
+  <g stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Steam waves rising gracefully -->
+    <path d="M210 160 Q200 135 210 115" stroke="#F4612D" stroke-width="5" stroke-linecap="round"/>
+    <path d="M256 140 Q246 115 256 95" stroke="#FFA726" stroke-width="6" stroke-linecap="round"/>
+    <path d="M302 160 Q312 135 302 115" stroke="#F4612D" stroke-width="5" stroke-linecap="round"/>
+  </g>
+
+  <!-- Front badge detail in wok: Dapur Kuliner initial / motif -->
+  <circle cx="256" cy="326" r="16" fill="#F4612D"/>
+  <path d="M251 320 L261 326 L251 332" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Elegant Base Stand / Stove burner ring -->
+  <path d="M200 374 C218 386 294 386 312 374" stroke="#F4612D" stroke-width="8" stroke-linecap="round"/>
+</svg>
