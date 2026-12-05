@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
+import '../../data/repositories/user_repository.dart';
 import '../home/home_screen.dart';
 import '../categories/categories_screen.dart';
 import '../profile/profile_screen.dart';
@@ -22,6 +24,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isAdmin = context.watch<UserRepository>().profile.isAdmin;
     final screens = [
       HomeScreen(onNavigateTab: _onNavigateTab),
       const CategoriesScreen(),
@@ -35,32 +38,34 @@ class _MainShellScreenState extends State<MainShellScreen> {
         children: screens,
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.miniEndFloat,
-      floatingActionButton: Padding(
-        padding: const EdgeInsets.only(bottom: 70),
-        child: FloatingActionButton.extended(
-          heroTag: 'admin_portal_fab',
-          backgroundColor: AppColors.surfaceElevated,
-          foregroundColor: AppColors.primaryContainer,
-          elevation: 6,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(9999),
-            side: const BorderSide(color: AppColors.borderHairline),
-          ),
-          icon: const Icon(Icons.admin_panel_settings, size: 20),
-          label: Text(
-            'Admin CRUD',
-            style: AppTypography.labelSm.copyWith(
-              color: AppColors.textPrimary,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          onPressed: () {
-            Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const AdminMenuScreen()),
-            );
-          },
-        ),
-      ),
+      floatingActionButton: isAdmin
+          ? Padding(
+              padding: const EdgeInsets.only(bottom: 70),
+              child: FloatingActionButton.extended(
+                heroTag: 'admin_portal_fab',
+                backgroundColor: AppColors.surfaceElevated,
+                foregroundColor: AppColors.primaryContainer,
+                elevation: 6,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(9999),
+                  side: const BorderSide(color: AppColors.borderHairline),
+                ),
+                icon: const Icon(Icons.admin_panel_settings, size: 20),
+                label: Text(
+                  'Admin CRUD',
+                  style: AppTypography.labelSm.copyWith(
+                    color: AppColors.textPrimary,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                onPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const AdminMenuScreen()),
+                  );
+                },
+              ),
+            )
+          : null,
       bottomNavigationBar: Container(
         decoration: const BoxDecoration(
           color: AppColors.surfaceContainer,

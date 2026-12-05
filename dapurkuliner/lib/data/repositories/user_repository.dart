@@ -1,60 +1,91 @@
-import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/user_profile.dart';
+import 'auth_repository.dart';
 
 class UserRepository extends ChangeNotifier {
-  static const String _storageKey = 'dapur_kuliner_user_profile';
+  static const String _currentEmailKey = 'current_user_email';
+
+  SupabaseClient get _client => Supabase.instance.client;
 
   UserProfile _profile = const UserProfile(
-    name: 'Raafi Averoes',
-    email: 'raafi@mhs.polimedia.ac.id',
+    name: '',
+    email: '',
+    role: 'user',
     favoriteCategories: [],
+    savedMenuIds: [],
     avatarPath: '',
   );
 
-  // Dynamic state for favorited menu IDs
-  final Set<String> _favoriteMenuIds = {'item_1', 'item_2', 'item_4', 'item_5'};
+  String? _errorMessage;
+  String? get errorMessage => _errorMessage;
 
-  // Dynamic state for reviewed menu IDs
-  final Set<String> _reviewedMenuIds = {'item_1', 'item_2'};
+  Future<void> Function(UserProfile profile)? onProfileChanged;
 
   UserProfile get profile => _profile;
 
-  Set<String> get favoriteMenuIds => Set.unmodifiable(_favoriteMenuIds);
-  Set<String> get reviewedMenuIds => Set.unmodifiable(_reviewedMenuIds);
+  List<String> get savedMenuIds => List.unmodifiable(_profile.savedMenuIds);
   List<String> get favoriteCategories => _profile.favoriteCategories;
 
-  int get savedCount => _favoriteMenuIds.length;
-  int get reviewsCount => _reviewedMenuIds.length;
+  int get savedCount => _profile.savedMenuIds.length;
   int get collectionsCount => _profile.favoriteCategories.length;
 
-  UserRepository() {
+  UserRepository({this.onProfileChanged}) {
     loadProfile();
   }
 
   Future<void> loadProfile() async {
+    _errorMessage = null;
     try {
       final prefs = await SharedPreferences.getInstance();
-      final jsonString = prefs.getString(_storageKey);
-      if (jsonString != null && jsonString.isNotEmpty) {
-        final Map<String, dynamic> data = jsonDecode(jsonString);
-        _profile = UserProfile.fromJson(data);
+      final savedEmail = prefs.getString(_currentEmailKey);
+      if (savedEmail == null || savedEmail.trim().isEmpty) return;
+
+      final row = await _client
+          .from('app_users')
+          .select()
+          .eq('email', savedEmail.trim().toLowerCase())
+          .maybeSingle();
+
+      if (row != null) {
+        _profile = AuthAccount.fromMap(row).toUserProfile();
         notifyListeners();
       }
     } catch (e) {
-      debugPrint('Error loading user profile: $e');
+      _errorMessage = 'Gagal memuat profil pengguna: $e';
+      debugPrint('Error loading user profile from Supabase: $e');
     }
   }
 
   Future<void> saveProfile() async {
+    if (_profile.isGuest || _profile.email.trim().isEmpty) return;
+    _errorMessage = null;
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final jsonString = jsonEncode(_profile.toJson());
-      await prefs.setString(_storageKey, jsonString);
+      await onProfileChanged?.call(_profile);
     } catch (e) {
-      debugPrint('Error saving user profile: $e');
+      _errorMessage = 'Gagal menyimpan profil pengguna: $e';
+      debugPrint('Error saving user profile to Supabase: $e');
     }
+  }
+
+  Future<void> syncFromAccount(AuthAccount account) async {
+    _profile = account.toUserProfile();
+    _errorMessage = null;
+    notifyListeners();
+  }
+
+  Future<void> clearSession() async {
+    _profile = const UserProfile(
+      name: '',
+      email: '',
+      role: 'user',
+      favoriteCategories: [],
+      savedMenuIds: [],
+      avatarPath: '',
+    );
+    _errorMessage = null;
+    notifyListeners();
   }
 
   Future<void> updateProfile({
@@ -77,40 +108,32 @@ class UserRepository extends ChangeNotifier {
     await saveProfile();
   }
 
-  bool isFavorite(String menuId) => _favoriteMenuIds.contains(menuId);
+  bool isSaved(String menuId) => _profile.savedMenuIds.contains(menuId);
 
-  void toggleFavorite(String menuId) {
-    if (_favoriteMenuIds.contains(menuId)) {
-      _favoriteMenuIds.remove(menuId);
+  bool isFavorite(String menuId) => isSaved(menuId);
+
+  Future<void> toggleSavedMenu(String menuId) async {
+    final updated = List<String>.from(_profile.savedMenuIds);
+    if (updated.contains(menuId)) {
+      updated.remove(menuId);
     } else {
-      _favoriteMenuIds.add(menuId);
+      updated.add(menuId);
     }
+    _profile = _profile.copyWith(savedMenuIds: updated);
     notifyListeners();
-  }
-
-  void addReview(String menuId) {
-    _reviewedMenuIds.add(menuId);
-    notifyListeners();
+    await saveProfile();
   }
 
   void setGuestMode(bool isGuest) {
-    _profile = _profile.copyWith(
+    _profile = UserProfile(
       isGuest: isGuest,
-      name: isGuest ? 'Pengunjung Tamu' : 'Raafi Averoes',
-      email: isGuest ? 'Mode Tamu (Tanpa Akun)' : 'raafi@mhs.polimedia.ac.id',
+      role: isGuest ? 'guest' : 'user',
+      name: isGuest ? 'Pengunjung Tamu' : '',
+      email: isGuest ? 'Mode Tamu (Tanpa Akun)' : '',
+      favoriteCategories: const [],
+      savedMenuIds: const [],
     );
     notifyListeners();
-    saveProfile();
-  }
-
-  void login({required String name, required String email}) {
-    _profile = _profile.copyWith(
-      name: name,
-      email: email,
-      isGuest: false,
-    );
-    notifyListeners();
-    saveProfile();
   }
 
   void toggleNotification(bool enabled) {

@@ -1,23 +1,28 @@
-import 'dart:convert';
 import 'package:flutter/foundation.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/menu_item.dart';
+import '../models/restaurant.dart';
 import 'mock_data.dart';
 
 class MenuRepository extends ChangeNotifier {
-  static const String _prefsKey = 'dapur_kuliner_menu_items';
+  SupabaseClient get _client => Supabase.instance.client;
 
   late List<MenuItem> _items;
+  late List<Restaurant> _partners;
   bool _isLoading = false;
+  String? _errorMessage;
 
   MenuRepository() {
     _items = List<MenuItem>.from(MockData.initialMenuItems);
-    _loadDataFromPrefs();
+    _partners = List<Restaurant>.from(MockData.restaurants);
+    _loadDataFromSupabase();
   }
 
   bool get isLoading => _isLoading;
+  String? get errorMessage => _errorMessage;
 
   List<MenuItem> get items => List.unmodifiable(_items);
+  List<Restaurant> get partners => List.unmodifiable(_partners);
 
   List<MenuItem> get publishedItems =>
       _items.where((item) => item.isPublished).toList();
@@ -33,41 +38,113 @@ class MenuRepository extends ChangeNotifier {
   int get categoriesCount =>
       _items.map((i) => i.category).toSet().length;
 
-  // Asynchronous method to load data from SharedPreferences
-  Future<void> _loadDataFromPrefs() async {
+  MenuItem _menuFromRow(Map<String, dynamic> row) {
+    return MenuItem(
+      id: row['id'] as String? ?? '',
+      code: row['code'] as String? ?? '',
+      name: row['name'] as String? ?? '',
+      category: row['category'] as String? ?? '',
+      restaurantName: row['restaurant_name'] as String? ?? '',
+      price: (row['price'] as num?)?.toDouble() ?? 0.0,
+      imageUrl: row['image_url'] as String? ?? '',
+      description: row['description'] as String? ?? '',
+      isAvailable: row['is_available'] as bool? ?? true,
+      isPublished: row['is_published'] as bool? ?? true,
+    );
+  }
+
+  Map<String, dynamic> _menuToRow(MenuItem item) {
+    return {
+      'id': item.id,
+      'code': item.code,
+      'name': item.name,
+      'category': item.category,
+      'restaurant_name': item.restaurantName,
+      'price': item.price,
+      'image_url': item.imageUrl,
+      'description': item.description,
+      'is_available': item.isAvailable,
+      'is_published': item.isPublished,
+    };
+  }
+
+  Restaurant _partnerFromRow(Map<String, dynamic> row) {
+    final addr = row['address'] as String? ?? '';
+    final loc = row['location'] as String? ?? addr;
+    return Restaurant(
+      id: row['id'] as String? ?? '',
+      name: row['name'] as String? ?? '',
+      whatsappNumber: row['whatsapp_number'] as String? ?? '',
+      address: addr.isNotEmpty ? addr : loc,
+      location: loc,
+      rating: (row['rating'] as num?)?.toDouble() ?? 5.0,
+      openHours: row['open_hours'] as String? ?? '',
+      badge: row['badge'] as String? ?? '',
+      highlight: row['highlight'] as String? ?? '',
+      menuPriceInfo: row['menu_price_info'] as String? ?? '',
+      category: row['category'] as String? ?? '',
+      distance: row['distance'] as String? ?? '',
+      imageUrl: row['image_url'] as String? ?? '',
+      detailDescription: row['detail_description'] as String? ?? '',
+    );
+  }
+
+  Map<String, dynamic> _partnerToRow(Restaurant partner) {
+    return {
+      'id': partner.id,
+      'name': partner.name,
+      'whatsapp_number': partner.whatsappNumber,
+      'address': partner.displayAddress,
+      'location': partner.location,
+      'rating': partner.rating,
+      'open_hours': partner.openHours,
+      'badge': partner.badge,
+      'highlight': partner.highlight,
+      'menu_price_info': partner.menuPriceInfo,
+      'category': partner.category,
+      'distance': partner.distance,
+      'image_url': partner.imageUrl,
+      'detail_description': partner.detailDescription,
+    };
+  }
+
+  Future<void> _loadDataFromSupabase() async {
     _isLoading = true;
+    _errorMessage = null;
     notifyListeners();
 
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final jsonString = prefs.getString(_prefsKey);
-      if (jsonString != null && jsonString.isNotEmpty) {
-        final List<dynamic> decoded = jsonDecode(jsonString) as List<dynamic>;
-        _items = decoded
-            .map((e) => MenuItem.fromJson(e as Map<String, dynamic>))
-            .toList();
-      } else {
+      final menuRows = await _client
+          .from('menu_items')
+          .select()
+          .order('created_at', ascending: false);
+
+      if (menuRows.isEmpty) {
+        final seedMenus = MockData.initialMenuItems.map(_menuToRow).toList();
+        await _client.from('menu_items').upsert(seedMenus);
         _items = List<MenuItem>.from(MockData.initialMenuItems);
+      } else {
+        _items = menuRows.map(_menuFromRow).toList();
+      }
+
+      final partnerRows = await _client
+          .from('umkm_partners')
+          .select()
+          .order('created_at', ascending: false);
+
+      if (partnerRows.isEmpty) {
+        final seedPartners = MockData.restaurants.map(_partnerToRow).toList();
+        await _client.from('umkm_partners').upsert(seedPartners);
+        _partners = List<Restaurant>.from(MockData.restaurants);
+      } else {
+        _partners = partnerRows.map(_partnerFromRow).toList();
       }
     } catch (e) {
-      debugPrint('Error loading menu items from SharedPreferences: $e');
-      _items = List<MenuItem>.from(MockData.initialMenuItems);
+      _errorMessage = 'Gagal memuat data dari Supabase: $e';
+      debugPrint('Error loading menu/partners from Supabase: $e');
     } finally {
       _isLoading = false;
       notifyListeners();
-    }
-  }
-
-  // Asynchronous method to encode and save all menu items to SharedPreferences
-  Future<void> _saveDataToPrefs() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final List<Map<String, dynamic>> jsonList =
-          _items.map((item) => item.toJson()).toList();
-      final jsonString = jsonEncode(jsonList);
-      await prefs.setString(_prefsKey, jsonString);
-    } catch (e) {
-      debugPrint('Error saving menu items to SharedPreferences: $e');
     }
   }
 
@@ -133,8 +210,7 @@ class MenuRepository extends ChangeNotifier {
   }
 
   // Menerima objek MenuItem secara langsung
-  void addMenuItem(MenuItem item) {
-    // Generate kode unik jika belum tersedia
+  Future<void> addMenuItem(MenuItem item) async {
     String itemCode = item.code;
     if (itemCode.isEmpty || itemCode.startsWith('MN-')) {
       String prefix = 'MB';
@@ -151,42 +227,164 @@ class MenuRepository extends ChangeNotifier {
 
     final finalItem = item.copyWith(code: itemCode);
     _items.insert(0, finalItem);
+    _errorMessage = null;
     notifyListeners();
-    _saveDataToPrefs();
+
+    try {
+      await _client.from('menu_items').insert(_menuToRow(finalItem));
+    } catch (e) {
+      _errorMessage = 'Gagal menambah menu ke Supabase: $e';
+      debugPrint('Error inserting menu item to Supabase: $e');
+      notifyListeners();
+    }
   }
 
-  void updateMenuItem(MenuItem updatedItem) {
+  Future<void> updateMenuItem(MenuItem updatedItem) async {
     final index = _items.indexWhere((item) => item.id == updatedItem.id);
-    if (index != -1) {
-      _items[index] = updatedItem;
-      notifyListeners();
-      _saveDataToPrefs();
-    }
-  }
+    if (index == -1) return;
 
-  void deleteMenuItem(String id) {
-    _items.removeWhere((item) => item.id == id);
+    _items[index] = updatedItem;
+    _errorMessage = null;
     notifyListeners();
-    _saveDataToPrefs();
-  }
 
-  void toggleAvailability(String id) {
-    final index = _items.indexWhere((item) => item.id == id);
-    if (index != -1) {
-      final current = _items[index];
-      _items[index] = current.copyWith(isAvailable: !current.isAvailable);
+    try {
+      await _client
+          .from('menu_items')
+          .update(_menuToRow(updatedItem))
+          .eq('id', updatedItem.id);
+    } catch (e) {
+      _errorMessage = 'Gagal memperbarui menu di Supabase: $e';
+      debugPrint('Error updating menu item in Supabase: $e');
       notifyListeners();
-      _saveDataToPrefs();
     }
   }
 
-  void togglePublish(String id) {
-    final index = _items.indexWhere((item) => item.id == id);
-    if (index != -1) {
-      final current = _items[index];
-      _items[index] = current.copyWith(isPublished: !current.isPublished);
+  Future<void> deleteMenuItem(String id) async {
+    _items.removeWhere((item) => item.id == id);
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      await _client.from('menu_items').delete().eq('id', id);
+    } catch (e) {
+      _errorMessage = 'Gagal menghapus menu di Supabase: $e';
+      debugPrint('Error deleting menu item in Supabase: $e');
       notifyListeners();
-      _saveDataToPrefs();
+    }
+  }
+
+  Future<void> toggleAvailability(String id) async {
+    final index = _items.indexWhere((item) => item.id == id);
+    if (index == -1) return;
+
+    final updated = _items[index].copyWith(isAvailable: !_items[index].isAvailable);
+    _items[index] = updated;
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      await _client
+          .from('menu_items')
+          .update({'is_available': updated.isAvailable}).eq('id', id);
+    } catch (e) {
+      _errorMessage = 'Gagal mengubah status ketersediaan: $e';
+      debugPrint('Error toggling availability in Supabase: $e');
+      notifyListeners();
+    }
+  }
+
+  Future<void> togglePublish(String id) async {
+    final index = _items.indexWhere((item) => item.id == id);
+    if (index == -1) return;
+
+    final updated = _items[index].copyWith(isPublished: !_items[index].isPublished);
+    _items[index] = updated;
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      await _client
+          .from('menu_items')
+          .update({'is_published': updated.isPublished}).eq('id', id);
+    } catch (e) {
+      _errorMessage = 'Gagal mengubah status publikasi: $e';
+      debugPrint('Error toggling publish in Supabase: $e');
+      notifyListeners();
+    }
+  }
+
+  Future<void> addPartner(Restaurant partner) async {
+    _partners.insert(0, partner);
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      await _client.from('umkm_partners').insert(_partnerToRow(partner));
+    } catch (e) {
+      _errorMessage = 'Gagal menambah mitra ke Supabase: $e';
+      debugPrint('Error inserting partner to Supabase: $e');
+      notifyListeners();
+    }
+  }
+
+  Future<void> updatePartner(Restaurant updatedPartner) async {
+    final index = _partners.indexWhere((p) => p.id == updatedPartner.id);
+    if (index == -1) return;
+
+    _partners[index] = updatedPartner;
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      await _client
+          .from('umkm_partners')
+          .update(_partnerToRow(updatedPartner))
+          .eq('id', updatedPartner.id);
+    } catch (e) {
+      _errorMessage = 'Gagal memperbarui mitra di Supabase: $e';
+      debugPrint('Error updating partner in Supabase: $e');
+      notifyListeners();
+    }
+  }
+
+  Future<void> deletePartner(String id) async {
+    _partners.removeWhere((p) => p.id == id);
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      await _client.from('umkm_partners').delete().eq('id', id);
+    } catch (e) {
+      _errorMessage = 'Gagal menghapus mitra di Supabase: $e';
+      debugPrint('Error deleting partner in Supabase: $e');
+      notifyListeners();
+    }
+  }
+
+  Future<void> resetToDefaultData() async {
+    _isLoading = true;
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      await _client.from('menu_items').delete().neq('id', '');
+      await _client
+          .from('menu_items')
+          .upsert(MockData.initialMenuItems.map(_menuToRow).toList());
+
+      await _client.from('umkm_partners').delete().neq('id', '');
+      await _client
+          .from('umkm_partners')
+          .upsert(MockData.restaurants.map(_partnerToRow).toList());
+
+      _items = List<MenuItem>.from(MockData.initialMenuItems);
+      _partners = List<Restaurant>.from(MockData.restaurants);
+    } catch (e) {
+      _errorMessage = 'Gagal mereset data default ke Supabase: $e';
+      debugPrint('Error resetting default data in Supabase: $e');
+    } finally {
+      _isLoading = false;
+      notifyListeners();
     }
   }
 }

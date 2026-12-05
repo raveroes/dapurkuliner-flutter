@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/theme/app_colors.dart';
@@ -7,7 +6,9 @@ import '../../core/widgets/custom_image.dart';
 import '../../core/widgets/brand_logo.dart';
 import '../../core/widgets/pill_button.dart';
 import '../../data/models/menu_item.dart';
+import '../../data/repositories/auth_repository.dart';
 import '../../data/repositories/menu_repository.dart';
+import '../../data/repositories/review_repository.dart';
 import '../../data/repositories/user_repository.dart';
 import '../about/about_screen.dart';
 import '../auth/auth_screen.dart';
@@ -25,7 +26,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   void _handleLogout() async {
     setState(() => _isLoggingOut = true);
-    await Future.delayed(const Duration(milliseconds: 700));
+    final authRepo = context.read<AuthRepository>();
+    final userRepo = context.read<UserRepository>();
+    await authRepo.logout();
+    await userRepo.clearSession();
     if (!mounted) return;
 
     Navigator.of(context).pushAndRemoveUntil(
@@ -77,10 +81,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       borderRadius: BorderRadius.circular(20),
                       child: Stack(
                         children: [
-                          CustomImage(
-                            imageUrl: item.imageUrl,
-                            height: 220,
-                            width: double.infinity,
+                          Hero(
+                            tag: 'profile_menu_${item.id}',
+                            child: CustomImage(
+                              imageUrl: item.imageUrl,
+                              height: 220,
+                              width: double.infinity,
+                            ),
                           ),
                           Positioned(
                             top: 12,
@@ -288,24 +295,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final profile = userRepo.profile;
     final publishedItems = menuRepo.publishedItems;
 
-    // Filter favorite items dynamically based on:
-    // 1. Saved status in UserRepository
-    // 2. Synchronized favorite categories in profile
-    final favoriteItems = publishedItems.where((item) {
-      final isSaved = userRepo.isFavorite(item.id);
+    // Filter saved items dynamically based on active favoriteCategories
+    final displayItems = publishedItems.where((item) {
+      final isSaved = userRepo.isSaved(item.id);
       final matchesPreference = profile.favoriteCategories.isEmpty ||
           profile.favoriteCategories.contains(item.category);
       return isSaved && matchesPreference;
     }).toList();
-
-    // If no favorited items match, show recommended items from favorite categories as fallback
-    final displayItems = favoriteItems.isNotEmpty
-        ? favoriteItems
-        : (profile.favoriteCategories.isNotEmpty
-            ? publishedItems
-                .where((item) => profile.favoriteCategories.contains(item.category))
-                .toList()
-            : publishedItems);
 
     return Scaffold(
       backgroundColor: AppColors.surfaceBase,
@@ -370,62 +366,80 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   const SizedBox(height: 12),
 
                   // Profile Identity Card
-                  Container(
-                    padding: const EdgeInsets.all(20),
-                    decoration: BoxDecoration(
-                      color: AppColors.surfaceContainerLow,
-                      borderRadius: BorderRadius.circular(24),
-                      border: Border.all(color: AppColors.borderHairline),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.35),
-                          blurRadius: 16,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
+                  TweenAnimationBuilder<double>(
+                    tween: Tween(begin: 0.0, end: 1.0),
+                    duration: const Duration(milliseconds: 420),
+                    curve: Curves.easeOutCubic,
+                    builder: (context, value, child) => Opacity(
+                      opacity: value,
+                      child: Transform.translate(
+                        offset: Offset(0, 18 * (1 - value)),
+                        child: child,
+                      ),
                     ),
-                    child: Column(
-                      children: [
-                        Row(
-                          children: [
-                            // Avatar with gradient ring & badge (tap to edit)
-                            GestureDetector(
-                              onTap: _showEditProfileModal,
-                              child: Stack(
-                                children: [
-                                  Container(
-                                    width: 68,
-                                    height: 68,
-                                    padding: const EdgeInsets.all(2.5),
-                                    decoration: const BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      gradient: LinearGradient(
-                                        colors: [
-                                          AppColors.primaryContainer,
-                                          AppColors.secondary,
-                                          AppColors.primary,
-                                        ],
-                                        begin: Alignment.bottomLeft,
-                                        end: Alignment.topRight,
+                    child: Container(
+                      padding: const EdgeInsets.all(20),
+                      decoration: BoxDecoration(
+                        color: AppColors.surfaceContainerLow,
+                        borderRadius: BorderRadius.circular(24),
+                        border: Border.all(color: AppColors.borderHairline),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.35),
+                            blurRadius: 16,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: Column(
+                        children: [
+                          Row(
+                            children: [
+                              // Avatar with gradient ring & badge (tap to edit)
+                              GestureDetector(
+                                onTap: _showEditProfileModal,
+                                child: Stack(
+                                  children: [
+                                    Container(
+                                      width: 68,
+                                      height: 68,
+                                      padding: const EdgeInsets.all(2.5),
+                                      decoration: const BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        gradient: LinearGradient(
+                                          colors: [
+                                            AppColors.primaryContainer,
+                                            AppColors.secondary,
+                                            AppColors.primary,
+                                          ],
+                                          begin: Alignment.bottomLeft,
+                                          end: Alignment.topRight,
+                                        ),
+                                      ),
+                                      child: ClipRRect(
+                                        borderRadius: BorderRadius.circular(9999),
+                                        child: CustomImage(
+                                          imageUrl: profile.avatarPath.isNotEmpty
+                                              ? profile.avatarPath
+                                              : profile.avatarUrl,
+                                          fit: BoxFit.cover,
+                                          width: double.infinity,
+                                          height: double.infinity,
+                                          fallback: Container(
+                                            color: AppColors.surfaceElevated,
+                                            child: Center(
+                                              child: Text(
+                                                profile.initials,
+                                                style: AppTypography.headlineMd.copyWith(
+                                                  color: AppColors.primaryContainer,
+                                                  fontWeight: FontWeight.bold,
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                        ),
                                       ),
                                     ),
-                                    child: ClipRRect(
-                                      borderRadius: BorderRadius.circular(9999),
-                                      child: profile.avatarPath.isNotEmpty &&
-                                              !profile.avatarPath.startsWith('http') &&
-                                              File(profile.avatarPath).existsSync()
-                                          ? Image.file(
-                                              File(profile.avatarPath),
-                                              fit: BoxFit.cover,
-                                              width: double.infinity,
-                                              height: double.infinity,
-                                            )
-                                          : CustomImage(
-                                              imageUrl: profile.avatarUrl,
-                                              fit: BoxFit.cover,
-                                            ),
-                                    ),
-                                  ),
                                   Positioned(
                                     bottom: 0,
                                     right: 0,
@@ -511,7 +525,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                             Text(
                                               profile.isGuest
                                                   ? 'Mode Tamu Aktif'
-                                                  : 'Penjelajah Dapur Kuliner',
+                                                  : (profile.isAdmin
+                                                      ? 'Administrator UMKM'
+                                                      : 'Mahasiswa Polimedia'),
                                               style: AppTypography.labelSm.copyWith(
                                                 color: AppColors.secondary,
                                                 fontWeight: FontWeight.bold,
@@ -571,21 +587,24 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               Expanded(
                                 child: _buildProfileStat(
                                   userRepo.savedCount.toString(),
-                                  'UMKM Disimpan',
-                                ),
-                              ),
-                              Container(width: 1, height: 28, color: AppColors.borderHairline),
-                              Expanded(
-                                child: _buildProfileStat(
-                                  userRepo.reviewsCount.toString(),
-                                  'Ulasan Menu',
+                                  'Menu Favorit',
                                 ),
                               ),
                               Container(width: 1, height: 28, color: AppColors.borderHairline),
                               Expanded(
                                 child: _buildProfileStat(
                                   userRepo.collectionsCount.toString(),
-                                  'Koleksi Kategori',
+                                  'Kategori Aktif',
+                                ),
+                              ),
+                              Container(width: 1, height: 28, color: AppColors.borderHairline),
+                              Expanded(
+                                child: _buildProfileStat(
+                                  context
+                                      .watch<ReviewRepository>()
+                                      .getUserReviewCount(profile.email)
+                                      .toString(),
+                                  'Ulasan Saya',
                                 ),
                               ),
                             ],
@@ -593,6 +612,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         ),
                       ],
                     ),
+                  ),
                   ),
                   const SizedBox(height: 24),
 
@@ -631,65 +651,81 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   const SizedBox(height: 12),
 
                   // Horizontal Saved Spots Cards from dynamic data
-                  if (displayItems.isEmpty)
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(24),
-                      decoration: BoxDecoration(
-                        color: AppColors.surfaceContainerLow,
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: AppColors.borderHairline),
-                      ),
-                      child: Column(
-                        children: [
-                          const Icon(Icons.bookmark_border, size: 36, color: AppColors.textSecondary),
-                          const SizedBox(height: 8),
-                          Text('Belum Ada Menu Favorit', style: AppTypography.headlineSm.copyWith(fontSize: 15)),
-                          const SizedBox(height: 4),
-                          Text(
-                            'Aktifkan preferensi kategori di bawah atau simpan menu dari beranda.',
-                            textAlign: TextAlign.center,
-                            style: AppTypography.bodySm.copyWith(fontSize: 11),
-                          ),
-                        ],
-                      ),
-                    )
-                  else
-                    SizedBox(
-                      height: 215,
-                      child: ListView.separated(
-                        scrollDirection: Axis.horizontal,
-                        itemCount: displayItems.length,
-                        separatorBuilder: (_, __) => const SizedBox(width: 14),
-                        itemBuilder: (context, index) {
-                          final item = displayItems[index];
-                          final isFav = userRepo.isFavorite(item.id);
-
-                          return _buildDynamicSavedSpotCard(
-                            item: item,
-                            isFavorite: isFav,
-                            onToggleFavorite: () {
-                              userRepo.toggleFavorite(item.id);
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  backgroundColor: AppColors.surfaceElevated,
-                                  duration: const Duration(milliseconds: 1500),
-                                  behavior: SnackBarBehavior.floating,
-                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(9999)),
-                                  content: Text(
-                                    isFav
-                                        ? '${item.name} dihapus dari favorit.'
-                                        : '${item.name} disimpan ke favorit.',
-                                    style: AppTypography.bodySm,
-                                  ),
+                  AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 300),
+                    child: displayItems.isEmpty
+                        ? Container(
+                            key: const ValueKey('empty_saved'),
+                            width: double.infinity,
+                            padding: const EdgeInsets.all(24),
+                            decoration: BoxDecoration(
+                              color: AppColors.surfaceContainerLow,
+                              borderRadius: BorderRadius.circular(20),
+                              border: Border.all(color: AppColors.borderHairline),
+                            ),
+                            child: Column(
+                              children: [
+                                const Icon(Icons.bookmark_border, size: 36, color: AppColors.textSecondary),
+                                const SizedBox(height: 8),
+                                Text('Belum Ada Menu Favorit', style: AppTypography.headlineSm.copyWith(fontSize: 15)),
+                                const SizedBox(height: 4),
+                                Text(
+                                  'Aktifkan preferensi kategori di bawah atau simpan menu dari beranda.',
+                                  textAlign: TextAlign.center,
+                                  style: AppTypography.bodySm.copyWith(fontSize: 11),
                                 ),
-                              );
-                            },
-                            onTap: () => _showMenuItemDetailModal(item),
-                          );
-                        },
-                      ),
-                    ),
+                              ],
+                            ),
+                          )
+                        : SizedBox(
+                            key: ValueKey('saved_${displayItems.length}'),
+                            height: 215,
+                            child: ListView.separated(
+                              scrollDirection: Axis.horizontal,
+                              itemCount: displayItems.length,
+                              separatorBuilder: (_, __) => const SizedBox(width: 14),
+                              itemBuilder: (context, index) {
+                                final item = displayItems[index];
+                                final isFav = userRepo.isSaved(item.id);
+
+                                return TweenAnimationBuilder<double>(
+                                  tween: Tween(begin: 0.0, end: 1.0),
+                                  duration: Duration(milliseconds: 280 + (index * 60).clamp(0, 300)),
+                                  curve: Curves.easeOutCubic,
+                                  builder: (context, val, child) => Opacity(
+                                    opacity: val,
+                                    child: Transform.translate(
+                                      offset: Offset(18 * (1 - val), 0),
+                                      child: child,
+                                    ),
+                                  ),
+                                  child: _buildDynamicSavedSpotCard(
+                                    item: item,
+                                    isFavorite: isFav,
+                                    onToggleFavorite: () {
+                                      userRepo.toggleSavedMenu(item.id);
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        SnackBar(
+                                          backgroundColor: AppColors.surfaceElevated,
+                                          duration: const Duration(milliseconds: 1500),
+                                          behavior: SnackBarBehavior.floating,
+                                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(9999)),
+                                          content: Text(
+                                            isFav
+                                                ? '${item.name} dihapus dari favorit.'
+                                                : '${item.name} disimpan ke favorit.',
+                                            style: AppTypography.bodySm,
+                                          ),
+                                        ),
+                                      );
+                                    },
+                                    onTap: () => _showMenuItemDetailModal(item),
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
+                  ),
                   const SizedBox(height: 24),
 
                   // Culinary Discovery Preferences Card
@@ -858,16 +894,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             backgroundColor: AppColors.surfaceContainerHigh,
                             child: Icon(Icons.badge, size: 20, color: AppColors.textSecondary),
                           ),
-                          title: Text('Mode Akun Aplikasi', style: AppTypography.headlineSm),
+                          title: Text('Status Peran Akun', style: AppTypography.headlineSm),
                           subtitle: Text(
                             profile.isGuest
-                                ? 'Mode Tamu (Klik untuk beralih ke Akun)'
-                                : 'Terdaftar (Sincron Cloud)',
+                                ? 'Mode Tamu (Ketuk untuk masuk akun)'
+                                : (profile.isAdmin
+                                    ? 'Administrator UMKM'
+                                    : 'Mahasiswa Polimedia'),
                             style: AppTypography.bodySm,
                           ),
                           trailing: const Icon(Icons.chevron_right, color: AppColors.textSecondary),
                           onTap: () {
-                            userRepo.setGuestMode(!profile.isGuest);
+                            if (profile.isGuest) {
+                              _handleLogout();
+                            }
                           },
                         ),
                         const Divider(height: 1),
@@ -994,7 +1034,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             )
                           : const Icon(Icons.logout, size: 20),
                       label: Text(
-                        _isLoggingOut ? 'Memproses Keluar...' : 'Keluar dari Akun',
+                        _isLoggingOut ? 'Memproses Keluar...' : 'Keluar Akun',
                         style: AppTypography.labelLg.copyWith(color: AppColors.error),
                       ),
                       onPressed: _isLoggingOut ? null : _handleLogout,
@@ -1065,10 +1105,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
               borderRadius: BorderRadius.circular(14),
               child: Stack(
                 children: [
-                  CustomImage(
-                    imageUrl: item.imageUrl,
-                    height: 105,
-                    width: double.infinity,
+                  Hero(
+                    tag: 'profile_menu_${item.id}',
+                    child: CustomImage(
+                      imageUrl: item.imageUrl,
+                      height: 105,
+                      width: double.infinity,
+                    ),
                   ),
                   // Availability badge (Top Left)
                   Positioned(
@@ -1096,11 +1139,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     right: 6,
                     child: GestureDetector(
                       onTap: onToggleFavorite,
-                      child: Container(
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 200),
                         width: 28,
                         height: 28,
                         decoration: BoxDecoration(
-                          color: AppColors.surfaceBase.withValues(alpha: 0.88),
+                          color: isFavorite
+                              ? AppColors.primaryContainer.withValues(alpha: 0.2)
+                              : AppColors.surfaceBase.withValues(alpha: 0.88),
                           shape: BoxShape.circle,
                         ),
                         child: Icon(

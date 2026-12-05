@@ -4,6 +4,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/brand_logo.dart';
 import '../../core/widgets/pill_button.dart';
+import '../../data/repositories/auth_repository.dart';
 import '../../data/repositories/user_repository.dart';
 import '../shell/main_shell_screen.dart';
 
@@ -17,6 +18,7 @@ class AuthScreen extends StatefulWidget {
 class _AuthScreenState extends State<AuthScreen> {
   bool _isRegister = false;
   bool _obscurePassword = true;
+  bool _didAutoRedirect = false;
 
   final _nameController = TextEditingController();
   final _identifierController = TextEditingController();
@@ -30,16 +32,54 @@ class _AuthScreenState extends State<AuthScreen> {
     super.dispose();
   }
 
-  void _handleAuthSubmit() {
+  Future<void> _handleAuthSubmit() async {
+    final authRepo = context.read<AuthRepository>();
     final userRepo = context.read<UserRepository>();
-    final name = _isRegister
-        ? (_nameController.text.trim().isEmpty ? 'Raafi Averoes' : _nameController.text.trim())
-        : 'Raafi Averoes';
-    final email = _identifierController.text.trim().isEmpty
-        ? 'raafi@mhs.polimedia.ac.id'
-        : _identifierController.text.trim();
 
-    userRepo.login(name: name, email: email);
+    final String? error = _isRegister
+        ? await authRepo.register(
+            name: _nameController.text,
+            email: _identifierController.text,
+            password: _passwordController.text,
+          )
+        : await authRepo.login(
+            email: _identifierController.text,
+            password: _passwordController.text,
+          );
+
+    if (!mounted) return;
+
+    if (error != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          backgroundColor: AppColors.error,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(9999),
+          ),
+          content: Row(
+            children: [
+              const Icon(Icons.error_outline, color: Colors.white, size: 20),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  error,
+                  style: AppTypography.labelMd.copyWith(color: Colors.white),
+                ),
+              ),
+            ],
+          ),
+          duration: const Duration(milliseconds: 2200),
+        ),
+      );
+      return;
+    }
+
+    final currentUser = authRepo.currentUser;
+    if (currentUser != null) {
+      await userRepo.syncFromAccount(currentUser);
+    }
+    if (!mounted) return;
 
     Navigator.of(context).pushReplacement(
       MaterialPageRoute(builder: (_) => const MainShellScreen()),
@@ -79,6 +119,23 @@ class _AuthScreenState extends State<AuthScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final authRepo = context.watch<AuthRepository>();
+    if (authRepo.isLoaded &&
+        authRepo.currentUser != null &&
+        !_didAutoRedirect) {
+      _didAutoRedirect = true;
+      final userRepo = context.read<UserRepository>();
+      final navigator = Navigator.of(context);
+      final currentUser = authRepo.currentUser!;
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        await userRepo.syncFromAccount(currentUser);
+        if (!mounted) return;
+        navigator.pushReplacement(
+          MaterialPageRoute(builder: (_) => const MainShellScreen()),
+        );
+      });
+    }
+
     return Scaffold(
       backgroundColor: AppColors.surfaceBase,
       body: SafeArea(
@@ -250,14 +307,15 @@ class _AuthScreenState extends State<AuthScreen> {
                           ),
                         ),
 
-                        // Email / Phone
-                        Text('Email atau Nomor Telepon', style: AppTypography.labelMd),
+                        // Email
+                        Text('Email', style: AppTypography.labelMd),
                         const SizedBox(height: 6),
                         TextField(
                           controller: _identifierController,
+                          keyboardType: TextInputType.emailAddress,
                           style: AppTypography.bodyMd,
                           decoration: const InputDecoration(
-                            hintText: 'nama@email.com atau 08...',
+                            hintText: 'nama@email.com',
                             prefixIcon: Icon(Icons.mail_outline,
                                 color: AppColors.textSecondary, size: 20),
                           ),
@@ -297,7 +355,7 @@ class _AuthScreenState extends State<AuthScreen> {
                           obscureText: _obscurePassword,
                           style: AppTypography.bodyMd,
                           decoration: InputDecoration(
-                            hintText: 'Minimal 8 karakter',
+                            hintText: 'Minimal 6 karakter',
                             prefixIcon: const Icon(Icons.lock_outline,
                                 color: AppColors.textSecondary, size: 20),
                             suffixIcon: IconButton(

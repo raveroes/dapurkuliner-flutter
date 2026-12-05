@@ -3,10 +3,13 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/custom_image.dart';
+import '../../core/widgets/interactive_scale.dart';
 import '../../core/widgets/brand_logo.dart';
-import '../../core/widgets/pill_button.dart';
 import '../../data/models/menu_item.dart';
 import '../../data/repositories/menu_repository.dart';
+import '../../data/repositories/review_repository.dart';
+import '../../data/repositories/user_repository.dart';
+import '../home/widgets/menu_reviews_modal.dart';
 
 class CategoriesScreen extends StatefulWidget {
   const CategoriesScreen({super.key});
@@ -27,241 +30,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
   }
 
   void _showMenuItemDetailModal(MenuItem item) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (context) => Container(
-        height: MediaQuery.of(context).size.height * 0.75,
-        decoration: const BoxDecoration(
-          color: AppColors.surfaceContainer,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-          border: Border(top: BorderSide(color: AppColors.borderHairline)),
-        ),
-        child: Column(
-          children: [
-            const SizedBox(height: 12),
-            Container(
-              width: 44,
-              height: 4,
-              decoration: BoxDecoration(
-                color: AppColors.surfaceVariant,
-                borderRadius: BorderRadius.circular(9999),
-              ),
-            ),
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Product Image
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(20),
-                      child: Stack(
-                        children: [
-                          CustomImage(
-                            imageUrl: item.imageUrl,
-                            height: 220,
-                            width: double.infinity,
-                          ),
-                          Positioned(
-                            top: 12,
-                            right: 12,
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                              decoration: BoxDecoration(
-                                color: AppColors.surfaceBase.withValues(alpha: 0.88),
-                                borderRadius: BorderRadius.circular(9999),
-                                border: Border.all(color: AppColors.borderHairline),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Container(
-                                    width: 6,
-                                    height: 6,
-                                    decoration: BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      color: item.isAvailable ? AppColors.success : AppColors.error,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 5),
-                                  Text(
-                                    item.isAvailable ? 'Tersedia' : 'Habis',
-                                    style: AppTypography.labelSm.copyWith(
-                                      color: item.isAvailable ? AppColors.success : AppColors.error,
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 11,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                          Positioned(
-                            top: 12,
-                            left: 12,
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                              decoration: BoxDecoration(
-                                color: AppColors.surfaceContainerLowest.withValues(alpha: 0.88),
-                                borderRadius: BorderRadius.circular(9999),
-                                border: Border.all(color: AppColors.borderHairline),
-                              ),
-                              child: Text(
-                                item.code,
-                                style: AppTypography.labelSm.copyWith(
-                                  color: AppColors.textPrimary,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-
-                    // Badges: Category & Partner
-                    Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-                          decoration: BoxDecoration(
-                            color: AppColors.primaryContainer.withValues(alpha: 0.18),
-                            borderRadius: BorderRadius.circular(9999),
-                          ),
-                          child: Text(
-                            item.category,
-                            style: AppTypography.labelSm.copyWith(
-                              color: AppColors.primaryContainer,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-                          decoration: BoxDecoration(
-                            color: AppColors.surfaceElevated,
-                            borderRadius: BorderRadius.circular(9999),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(Icons.storefront, size: 13, color: AppColors.secondary),
-                              const SizedBox(width: 4),
-                              Text(
-                                item.restaurantName,
-                                style: AppTypography.labelSm.copyWith(color: AppColors.secondary),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 10),
-
-                    // Name
-                    Text(
-                      item.name,
-                      style: AppTypography.headlineMd.copyWith(fontSize: 22),
-                    ),
-                    const SizedBox(height: 16),
-                    const Divider(),
-                    const SizedBox(height: 16),
-
-                    // Description
-                    Text('Tentang Menu & Informasi', style: AppTypography.headlineSm),
-                    const SizedBox(height: 6),
-                    Text(
-                      item.description.isNotEmpty
-                          ? item.description
-                          : 'Hidangan istimewa racikan mitra UMKM pilihan Dapur Kuliner Depok yang diolah higienis dengan resep otentik.',
-                      style: AppTypography.bodyMd.copyWith(color: AppColors.textSecondary, height: 1.5),
-                    ),
-                    const SizedBox(height: 18),
-
-                    // Price Container
-                    Container(
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: AppColors.surfaceElevated,
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: AppColors.borderHairline),
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text('Harga Satuan', style: AppTypography.labelSm),
-                              const SizedBox(height: 2),
-                              Text(
-                                item.formattedPrice,
-                                style: AppTypography.headlineSm.copyWith(
-                                  color: AppColors.primaryContainer,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ],
-                          ),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                            decoration: BoxDecoration(
-                              color: AppColors.surfaceContainer,
-                              borderRadius: BorderRadius.circular(9999),
-                            ),
-                            child: Row(
-                              children: [
-                                const Icon(Icons.verified, size: 14, color: AppColors.secondary),
-                                const SizedBox(width: 4),
-                                Text(
-                                  'Higienis & Halal',
-                                  style: AppTypography.labelSm.copyWith(color: AppColors.secondary),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 24),
-
-                    // Action Button
-                    PillButton(
-                      text: item.isAvailable ? 'Pesan Menu Sekarang' : 'Menu Sedang Habis',
-                      leadingIcon: item.isAvailable ? Icons.shopping_bag_outlined : Icons.block,
-                      height: 50,
-                      onPressed: item.isAvailable
-                          ? () {
-                              Navigator.pop(context);
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  backgroundColor: AppColors.surfaceElevated,
-                                  behavior: SnackBarBehavior.floating,
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(9999),
-                                  ),
-                                  content: Text(
-                                    'Menghubungkan ke ${item.restaurantName} untuk ${item.name}...',
-                                    style: AppTypography.bodySm,
-                                  ),
-                                ),
-                              );
-                            }
-                          : null,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
+    showMenuReviewsModal(context, item);
   }
 
   @override
@@ -534,13 +303,25 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                       final imageUrl = menuRepo.getCategoryImage(catTitle);
                       final activeCount = menuRepo.getActiveCountForCategory(catTitle);
 
-                      return _buildDynamicCategoryCard(
-                        id: catId,
-                        title: catTitle,
-                        startingPrice: startingPrice,
-                        featuredItem: featuredName,
-                        imageUrl: imageUrl,
-                        activeCount: activeCount,
+                      return TweenAnimationBuilder<double>(
+                        tween: Tween(begin: 0.0, end: 1.0),
+                        duration: Duration(milliseconds: 260 + (index * 60).clamp(0, 240)),
+                        curve: Curves.easeOutCubic,
+                        builder: (context, value, child) => Opacity(
+                          opacity: value,
+                          child: Transform.translate(
+                            offset: Offset(0, 14 * (1 - value)),
+                            child: child,
+                          ),
+                        ),
+                        child: _buildDynamicCategoryCard(
+                          id: catId,
+                          title: catTitle,
+                          startingPrice: startingPrice,
+                          featuredItem: featuredName,
+                          imageUrl: imageUrl,
+                          activeCount: activeCount,
+                        ),
                       );
                     },
                   ),
@@ -582,73 +363,89 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                   const SizedBox(height: 14),
 
                   // Dynamic Menu List from MenuRepository
-                  if (filteredMenuItems.isEmpty)
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.symmetric(vertical: 36, horizontal: 20),
-                      decoration: BoxDecoration(
-                        color: AppColors.surfaceContainer,
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: AppColors.borderHairline),
-                      ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Container(
-                            width: 52,
-                            height: 52,
+                  AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 280),
+                    child: filteredMenuItems.isEmpty
+                        ? Container(
+                            key: const ValueKey('cat_empty'),
+                            width: double.infinity,
+                            padding: const EdgeInsets.symmetric(vertical: 36, horizontal: 20),
                             decoration: BoxDecoration(
-                              color: AppColors.surfaceElevated,
-                              shape: BoxShape.circle,
+                              color: AppColors.surfaceContainer,
+                              borderRadius: BorderRadius.circular(20),
                               border: Border.all(color: AppColors.borderHairline),
                             ),
-                            child: const Icon(
-                              Icons.search_off,
-                              size: 26,
-                              color: AppColors.textSecondary,
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Container(
+                                  width: 52,
+                                  height: 52,
+                                  decoration: BoxDecoration(
+                                    color: AppColors.surfaceElevated,
+                                    shape: BoxShape.circle,
+                                    border: Border.all(color: AppColors.borderHairline),
+                                  ),
+                                  child: const Icon(
+                                    Icons.search_off,
+                                    size: 26,
+                                    color: AppColors.textSecondary,
+                                  ),
+                                ),
+                                const SizedBox(height: 14),
+                                Text(
+                                  'Tidak ada menu yang sesuai',
+                                  style: AppTypography.headlineSm.copyWith(fontSize: 16),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  'Coba ubah kata kunci pencarian atau pilih kategori lain.',
+                                  textAlign: TextAlign.center,
+                                  style: AppTypography.bodySm.copyWith(fontSize: 12),
+                                ),
+                                const SizedBox(height: 14),
+                                ElevatedButton(
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: AppColors.primaryContainer,
+                                    foregroundColor: AppColors.actionLight,
+                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(9999)),
+                                  ),
+                                  onPressed: () {
+                                    setState(() {
+                                      _selectedFilter = 'all';
+                                      _searchQuery = '';
+                                      _searchController.clear();
+                                    });
+                                  },
+                                  child: const Text('Tampilkan Semua Menu'),
+                                ),
+                              ],
                             ),
-                          ),
-                          const SizedBox(height: 14),
-                          Text(
-                            'Tidak ada menu yang sesuai',
-                            style: AppTypography.headlineSm.copyWith(fontSize: 16),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            'Coba ubah kata kunci pencarian atau pilih kategori lain.',
-                            textAlign: TextAlign.center,
-                            style: AppTypography.bodySm.copyWith(fontSize: 12),
-                          ),
-                          const SizedBox(height: 14),
-                          ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.primaryContainer,
-                              foregroundColor: AppColors.actionLight,
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(9999)),
-                            ),
-                            onPressed: () {
-                              setState(() {
-                                _selectedFilter = 'all';
-                                _searchQuery = '';
-                                _searchController.clear();
-                              });
+                          )
+                        : ListView.separated(
+                            key: ValueKey('cat_${_selectedFilter}_${_searchQuery}_${filteredMenuItems.length}'),
+                            shrinkWrap: true,
+                            physics: const NeverScrollableScrollPhysics(),
+                            itemCount: filteredMenuItems.length,
+                            separatorBuilder: (_, __) => const SizedBox(height: 16),
+                            itemBuilder: (context, index) {
+                              final item = filteredMenuItems[index];
+                              return TweenAnimationBuilder<double>(
+                                tween: Tween(begin: 0.0, end: 1.0),
+                                duration: Duration(milliseconds: 260 + (index * 55).clamp(0, 275)),
+                                curve: Curves.easeOutCubic,
+                                builder: (context, value, child) => Opacity(
+                                  opacity: value,
+                                  child: Transform.translate(
+                                    offset: Offset(0, 14 * (1 - value)),
+                                    child: child,
+                                  ),
+                                ),
+                                child: _buildDynamicMenuItemCard(item),
+                              );
                             },
-                            child: const Text('Tampilkan Semua Menu'),
                           ),
-                        ],
-                      ),
-                    )
-                  else
-                    ListView.separated(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemCount: filteredMenuItems.length,
-                      separatorBuilder: (_, __) => const SizedBox(height: 16),
-                      itemBuilder: (context, index) {
-                        final item = filteredMenuItems[index];
-                        return _buildDynamicMenuItemCard(item);
-                      },
-                    ),
+                  ),
                   const SizedBox(height: 32),
                 ],
               ),
@@ -661,7 +458,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
 
   Widget _buildFilterPill(String id, String label, IconData icon) {
     final isSelected = _selectedFilter == id;
-    return GestureDetector(
+    return InteractiveScale(
       onTap: () => setState(() => _selectedFilter = id),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
@@ -713,7 +510,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
   }) {
     final isFiltered = _selectedFilter == id;
 
-    return GestureDetector(
+    return InteractiveScale(
       onTap: () => setState(() => _selectedFilter = id),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
@@ -844,7 +641,13 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
   }
 
   Widget _buildDynamicMenuItemCard(MenuItem item) {
-    return GestureDetector(
+    final userRepo = context.watch<UserRepository>();
+    final reviewRepo = context.watch<ReviewRepository>();
+    final isSaved = userRepo.isSaved(item.id);
+    final avgRating = reviewRepo.getAverageRating(item.id);
+    final reviewCount = reviewRepo.getReviewsForMenu(item.id).length;
+
+    return InteractiveScale(
       onTap: () => _showMenuItemDetailModal(item),
       child: Container(
         decoration: BoxDecoration(
@@ -871,10 +674,13 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                   borderRadius: BorderRadius.circular(16),
                   child: Stack(
                     children: [
-                      CustomImage(
-                        imageUrl: item.imageUrl,
-                        width: 95,
-                        height: 95,
+                      Hero(
+                        tag: 'cat_menu_${item.id}',
+                        child: CustomImage(
+                          imageUrl: item.imageUrl,
+                          width: 95,
+                          height: 95,
+                        ),
                       ),
                       Positioned(
                         bottom: 4,
@@ -923,36 +729,68 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                               ),
                             ),
                           ),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                            decoration: BoxDecoration(
-                              color: item.isAvailable
-                                  ? AppColors.successContainer.withValues(alpha: 0.4)
-                                  : AppColors.errorContainer.withValues(alpha: 0.4),
-                              borderRadius: BorderRadius.circular(9999),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Container(
-                                  width: 5,
-                                  height: 5,
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                decoration: BoxDecoration(
+                                  color: item.isAvailable
+                                      ? AppColors.successContainer.withValues(alpha: 0.4)
+                                      : AppColors.errorContainer.withValues(alpha: 0.4),
+                                  borderRadius: BorderRadius.circular(9999),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Container(
+                                      width: 5,
+                                      height: 5,
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        color: item.isAvailable ? AppColors.success : AppColors.error,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 4),
+                                    Text(
+                                      item.isAvailable ? 'Tersedia' : 'Habis',
+                                      style: AppTypography.labelSm.copyWith(
+                                        color: item.isAvailable ? AppColors.success : AppColors.error,
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                              GestureDetector(
+                                onTap: () => userRepo.toggleSavedMenu(item.id),
+                                child: AnimatedContainer(
+                                  duration: const Duration(milliseconds: 200),
+                                  width: 28,
+                                  height: 28,
                                   decoration: BoxDecoration(
+                                    color: isSaved
+                                        ? AppColors.primaryContainer.withValues(alpha: 0.2)
+                                        : AppColors.surfaceElevated,
                                     shape: BoxShape.circle,
-                                    color: item.isAvailable ? AppColors.success : AppColors.error,
+                                    border: Border.all(
+                                      color: isSaved
+                                          ? AppColors.primaryContainer
+                                          : AppColors.borderHairline,
+                                    ),
+                                  ),
+                                  child: Icon(
+                                    isSaved ? Icons.bookmark : Icons.bookmark_outline,
+                                    size: 15,
+                                    color: isSaved
+                                        ? AppColors.primaryContainer
+                                        : AppColors.textSecondary,
                                   ),
                                 ),
-                                const SizedBox(width: 4),
-                                Text(
-                                  item.isAvailable ? 'Tersedia' : 'Habis',
-                                  style: AppTypography.labelSm.copyWith(
-                                    color: item.isAvailable ? AppColors.success : AppColors.error,
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ],
-                            ),
+                              ),
+                            ],
                           ),
                         ],
                       ),
@@ -978,13 +816,34 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                         ],
                       ),
                       const SizedBox(height: 4),
-                      Text(
-                        item.formattedPrice,
-                        style: AppTypography.headlineSm.copyWith(
-                          color: AppColors.primaryContainer,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 15,
-                        ),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            item.formattedPrice,
+                            style: AppTypography.headlineSm.copyWith(
+                              color: AppColors.primaryContainer,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 15,
+                            ),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                            decoration: BoxDecoration(
+                              color: AppColors.surfaceElevated,
+                              borderRadius: BorderRadius.circular(9999),
+                              border: Border.all(color: AppColors.borderHairline),
+                            ),
+                            child: Text(
+                              '⭐ ${avgRating.toStringAsFixed(1)} ($reviewCount)',
+                              style: AppTypography.labelSm.copyWith(
+                                color: AppColors.tertiary,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 11,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),

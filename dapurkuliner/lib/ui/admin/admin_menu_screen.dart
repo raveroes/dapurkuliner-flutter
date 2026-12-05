@@ -5,6 +5,7 @@ import '../../core/theme/app_typography.dart';
 import '../../core/widgets/custom_image.dart';
 import '../../core/widgets/pill_button.dart';
 import '../../data/models/menu_item.dart';
+import '../../data/models/restaurant.dart';
 import '../../data/repositories/menu_repository.dart';
 import 'widgets/menu_form_modal.dart';
 
@@ -19,6 +20,7 @@ class _AdminMenuScreenState extends State<AdminMenuScreen> {
   final TextEditingController _searchController = TextEditingController();
   String _selectedCategory = 'Semua';
   String _searchQuery = '';
+  int _activeTab = 0;
 
   @override
   void dispose() {
@@ -32,6 +34,252 @@ class _AdminMenuScreenState extends State<AdminMenuScreen> {
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (context) => MenuFormModal(itemToEdit: itemToEdit),
+    );
+  }
+
+  void _openPartnerModal([Restaurant? partnerToEdit]) {
+    final formKey = GlobalKey<FormState>();
+    final nameCtrl = TextEditingController(text: partnerToEdit?.name ?? '');
+    final waCtrl =
+        TextEditingController(text: partnerToEdit?.whatsappNumber ?? '');
+    final addressCtrl =
+        TextEditingController(text: partnerToEdit?.displayAddress ?? '');
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) => Container(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.of(ctx).viewInsets.bottom + 20,
+          top: 20,
+          left: 20,
+          right: 20,
+        ),
+        decoration: const BoxDecoration(
+          color: AppColors.surfaceContainer,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+          border: Border(top: BorderSide(color: AppColors.borderHairline)),
+        ),
+        child: SingleChildScrollView(
+          child: Form(
+            key: formKey,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  partnerToEdit == null
+                      ? 'Tambah Mitra UMKM'
+                      : 'Edit Mitra UMKM',
+                  style: AppTypography.headlineMd,
+                ),
+                const SizedBox(height: 16),
+                Text('Nama UMKM', style: AppTypography.labelSm),
+                const SizedBox(height: 6),
+                TextFormField(
+                  controller: nameCtrl,
+                  style: AppTypography.bodyMd,
+                  decoration: InputDecoration(
+                    hintText: 'Contoh: Warung Mbak Sari',
+                    filled: true,
+                    fillColor: AppColors.surfaceElevated,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide:
+                          const BorderSide(color: AppColors.borderHairline),
+                    ),
+                  ),
+                  validator: (v) =>
+                      v == null || v.trim().isEmpty ? 'Nama wajib diisi' : null,
+                ),
+                const SizedBox(height: 12),
+                Text('Nomor WhatsApp', style: AppTypography.labelSm),
+                const SizedBox(height: 6),
+                TextFormField(
+                  controller: waCtrl,
+                  keyboardType: TextInputType.phone,
+                  style: AppTypography.bodyMd,
+                  decoration: InputDecoration(
+                    hintText: '081234567890',
+                    filled: true,
+                    fillColor: AppColors.surfaceElevated,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide:
+                          const BorderSide(color: AppColors.borderHairline),
+                    ),
+                  ),
+                  validator: (v) => v == null || v.trim().isEmpty
+                      ? 'Nomor WA wajib diisi'
+                      : null,
+                ),
+                const SizedBox(height: 12),
+                Text('Alamat (Sekitar Polimedia)', style: AppTypography.labelSm),
+                const SizedBox(height: 6),
+                TextFormField(
+                  controller: addressCtrl,
+                  maxLines: 2,
+                  style: AppTypography.bodyMd,
+                  decoration: InputDecoration(
+                    hintText: 'Jl. Srengseng Sawah, Jagakarsa',
+                    filled: true,
+                    fillColor: AppColors.surfaceElevated,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide:
+                          const BorderSide(color: AppColors.borderHairline),
+                    ),
+                  ),
+                  validator: (v) => v == null || v.trim().isEmpty
+                      ? 'Alamat wajib diisi'
+                      : null,
+                ),
+                const SizedBox(height: 20),
+                PillButton(
+                  text: partnerToEdit == null
+                      ? 'Simpan Mitra'
+                      : 'Perbarui Mitra',
+                  leadingIcon: Icons.storefront,
+                  height: 48,
+                  onPressed: () {
+                    if (!formKey.currentState!.validate()) return;
+                    final menuRepo = context.read<MenuRepository>();
+                    if (partnerToEdit == null) {
+                      menuRepo.addPartner(
+                        Restaurant(
+                          id: 'resto_${DateTime.now().millisecondsSinceEpoch}',
+                          name: nameCtrl.text.trim(),
+                          whatsappNumber: waCtrl.text.trim(),
+                          address: addressCtrl.text.trim(),
+                          location: addressCtrl.text.trim(),
+                        ),
+                      );
+                    } else {
+                      menuRepo.updatePartner(
+                        partnerToEdit.copyWith(
+                          name: nameCtrl.text.trim(),
+                          whatsappNumber: waCtrl.text.trim(),
+                          address: addressCtrl.text.trim(),
+                          location: addressCtrl.text.trim(),
+                        ),
+                      );
+                    }
+                    Navigator.pop(ctx);
+                  },
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _confirmDeletePartner(Restaurant partner) {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: AppColors.surfaceContainer,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(24),
+          side: const BorderSide(color: AppColors.borderHairline),
+        ),
+        title: Row(
+          children: [
+            const Icon(Icons.delete_outline, color: AppColors.error),
+            const SizedBox(width: 8),
+            Text('Hapus Mitra', style: AppTypography.headlineSm),
+          ],
+        ),
+        content: Text(
+          'Hapus mitra "${partner.name}" dari daftar UMKM?',
+          style: AppTypography.bodyMd,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(
+              'Batal',
+              style:
+                  AppTypography.labelMd.copyWith(color: AppColors.textSecondary),
+            ),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.errorContainer,
+              foregroundColor: AppColors.error,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(9999),
+              ),
+            ),
+            onPressed: () {
+              context.read<MenuRepository>().deletePartner(partner.id);
+              Navigator.pop(ctx);
+            },
+            child: const Text('Hapus'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _confirmResetData() {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: AppColors.surfaceContainer,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(24),
+          side: const BorderSide(color: AppColors.borderHairline),
+        ),
+        title: Row(
+          children: [
+            const Icon(Icons.restart_alt, color: AppColors.error),
+            const SizedBox(width: 8),
+            Text('Reset ke Data Awal', style: AppTypography.headlineSm),
+          ],
+        ),
+        content: Text(
+          'Semua perubahan menu dan mitra UMKM akan dikembalikan ke data awal. Lanjutkan?',
+          style: AppTypography.bodyMd,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(
+              'Batal',
+              style:
+                  AppTypography.labelMd.copyWith(color: AppColors.textSecondary),
+            ),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.errorContainer,
+              foregroundColor: AppColors.error,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(9999),
+              ),
+            ),
+            onPressed: () async {
+              final messenger = ScaffoldMessenger.of(context);
+              await context.read<MenuRepository>().resetToDefaultData();
+              if (!ctx.mounted) return;
+              Navigator.pop(ctx);
+              messenger.showSnackBar(
+                SnackBar(
+                  backgroundColor: AppColors.surfaceElevated,
+                  content: Text(
+                    'Data menu & mitra berhasil direset ke data awal.',
+                    style: AppTypography.bodySm,
+                  ),
+                ),
+              );
+            },
+            child: const Text('Reset'),
+          ),
+        ],
+      ),
     );
   }
 
@@ -229,13 +477,38 @@ class _AdminMenuScreenState extends State<AdminMenuScreen> {
                   ),
                   const SizedBox(height: 18),
 
-                  // Primary CTA: Tambah Menu Baru
-                  PillButton(
-                    text: 'Tambah Menu Baru',
-                    leadingIcon: Icons.add_circle,
-                    height: 52,
-                    onPressed: () => _openMenuModal(),
+                  // Tab Switcher: Kelola Menu vs Kelola Mitra UMKM
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _buildAdminTabPill(
+                          label: 'Kelola Menu',
+                          icon: Icons.restaurant_menu,
+                          isSelected: _activeTab == 0,
+                          onTap: () => setState(() => _activeTab = 0),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: _buildAdminTabPill(
+                          label: 'Kelola Mitra UMKM',
+                          icon: Icons.storefront,
+                          isSelected: _activeTab == 1,
+                          onTap: () => setState(() => _activeTab = 1),
+                        ),
+                      ),
+                    ],
                   ),
+                  const SizedBox(height: 16),
+
+                  if (_activeTab == 0) ...[
+                    // Primary CTA: Tambah Menu Baru
+                    PillButton(
+                      text: 'Tambah Menu Baru',
+                      leadingIcon: Icons.add_circle,
+                      height: 52,
+                      onPressed: () => _openMenuModal(),
+                    ),
                   const SizedBox(height: 16),
 
                   // Search Bar & Sort
@@ -346,6 +619,41 @@ class _AdminMenuScreenState extends State<AdminMenuScreen> {
                         return _buildMenuItemCrudCard(item, menuRepo);
                       },
                     ),
+                  ] else ...[
+                    PillButton(
+                      text: 'Tambah Mitra UMKM',
+                      leadingIcon: Icons.add_business,
+                      height: 52,
+                      onPressed: () => _openPartnerModal(),
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      'DAFTAR MITRA UMKM (${menuRepo.partners.length})',
+                      style: AppTypography.labelSm.copyWith(letterSpacing: 0.5),
+                    ),
+                    const SizedBox(height: 12),
+                    if (menuRepo.partners.isEmpty)
+                      Container(
+                        padding: const EdgeInsets.all(32),
+                        alignment: Alignment.center,
+                        child: Text(
+                          'Belum ada mitra UMKM terdaftar.',
+                          style: AppTypography.bodyMd
+                              .copyWith(color: AppColors.textSecondary),
+                        ),
+                      )
+                    else
+                      ListView.separated(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        itemCount: menuRepo.partners.length,
+                        separatorBuilder: (_, __) => const SizedBox(height: 12),
+                        itemBuilder: (context, index) {
+                          final partner = menuRepo.partners[index];
+                          return _buildPartnerCrudCard(partner);
+                        },
+                      ),
+                  ],
                   const SizedBox(height: 24),
 
                   // Quick Utilities & Sync Bar
@@ -381,20 +689,27 @@ class _AdminMenuScreenState extends State<AdminMenuScreen> {
                         ),
                         TextButton.icon(
                           style: TextButton.styleFrom(
-                            backgroundColor: AppColors.surfaceElevated,
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(9999)),
-                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                            backgroundColor: AppColors.errorContainer
+                                .withValues(alpha: 0.5),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(9999),
+                            ),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 8,
+                            ),
                           ),
-                          icon: const Icon(Icons.file_download, size: 16, color: AppColors.textPrimary),
-                          label: Text('Cadangkan', style: AppTypography.labelSm.copyWith(color: AppColors.textPrimary)),
-                          onPressed: () {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                backgroundColor: AppColors.surfaceElevated,
-                                content: Text('Katalog berhasil dicadangkan ke memori lokal!', style: AppTypography.bodySm),
-                              ),
-                            );
-                          },
+                          icon: const Icon(
+                            Icons.restart_alt,
+                            size: 16,
+                            color: AppColors.error,
+                          ),
+                          label: Text(
+                            'Reset ke Data Awal',
+                            style: AppTypography.labelSm
+                                .copyWith(color: AppColors.error),
+                          ),
+                          onPressed: _confirmResetData,
                         ),
                       ],
                     ),
@@ -403,6 +718,129 @@ class _AdminMenuScreenState extends State<AdminMenuScreen> {
                 ],
               ),
             ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildAdminTabPill({
+    required String label,
+    required IconData icon,
+    required bool isSelected,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        height: 44,
+        decoration: BoxDecoration(
+          color:
+              isSelected ? AppColors.primaryContainer : AppColors.surfaceElevated,
+          borderRadius: BorderRadius.circular(9999),
+          border: Border.all(
+            color: isSelected
+                ? Colors.transparent
+                : AppColors.borderHairline,
+          ),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              icon,
+              size: 16,
+              color:
+                  isSelected ? AppColors.actionLight : AppColors.textSecondary,
+            ),
+            const SizedBox(width: 6),
+            Flexible(
+              child: Text(
+                label,
+                overflow: TextOverflow.ellipsis,
+                style: AppTypography.labelSm.copyWith(
+                  color: isSelected
+                      ? AppColors.actionLight
+                      : AppColors.textSecondary,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPartnerCrudCard(Restaurant partner) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceContainer,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.borderHairline),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 46,
+            height: 46,
+            decoration: BoxDecoration(
+              color: AppColors.primaryContainer.withValues(alpha: 0.16),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: const Icon(
+              Icons.storefront,
+              color: AppColors.primaryContainer,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  partner.name,
+                  style: AppTypography.headlineSm.copyWith(fontSize: 15),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  partner.whatsappNumber.isNotEmpty
+                      ? 'WA: ${partner.whatsappNumber}'
+                      : 'WA: Belum diisi',
+                  style: AppTypography.labelSm.copyWith(
+                    color: AppColors.secondary,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  partner.displayAddress.isNotEmpty
+                      ? partner.displayAddress
+                      : 'Alamat belum diisi',
+                  style: AppTypography.bodySm.copyWith(fontSize: 12),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ),
+          ),
+          IconButton(
+            icon: const Icon(
+              Icons.edit_outlined,
+              size: 20,
+              color: AppColors.textPrimary,
+            ),
+            onPressed: () => _openPartnerModal(partner),
+          ),
+          IconButton(
+            icon: const Icon(
+              Icons.delete_outline,
+              size: 20,
+              color: AppColors.error,
+            ),
+            onPressed: () => _confirmDeletePartner(partner),
           ),
         ],
       ),

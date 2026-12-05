@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
@@ -8,6 +8,7 @@ import '../../../core/widgets/custom_image.dart';
 import '../../../core/widgets/pill_button.dart';
 import '../../../data/models/user_profile.dart';
 import '../../../data/repositories/user_repository.dart';
+import '../../../data/services/storage_service.dart';
 
 class EditProfileModal extends StatefulWidget {
   final UserProfile? initialProfile;
@@ -24,6 +25,8 @@ class _EditProfileModalState extends State<EditProfileModal> {
   late TextEditingController _nameController;
   late TextEditingController _emailController;
   late String _avatarPath;
+  XFile? _pickedImageFile;
+  Uint8List? _pickedImageBytes;
   bool _isSaving = false;
 
   final ImagePicker _picker = ImagePicker();
@@ -48,11 +51,15 @@ class _EditProfileModalState extends State<EditProfileModal> {
     try {
       final XFile? picked = await _picker.pickImage(
         source: ImageSource.gallery,
-        imageQuality: 85,
+        imageQuality: 75,
+        maxWidth: 600,
       );
       if (picked != null) {
+        final bytes = await picked.readAsBytes();
+        if (!mounted) return;
         setState(() {
-          _avatarPath = picked.path;
+          _pickedImageFile = picked;
+          _pickedImageBytes = bytes;
         });
       }
     } catch (e) {
@@ -61,44 +68,67 @@ class _EditProfileModalState extends State<EditProfileModal> {
   }
 
   Future<void> _handleSave() async {
-    if (!_formKey.currentState!.validate()) return;
+    if (!_formKey.currentState!.validate() || _isSaving) return;
 
     setState(() => _isSaving = true);
 
     final newName = _nameController.text.trim();
     final newEmail = _emailController.text.trim();
-
     final userRepo = context.read<UserRepository>();
-    await userRepo.updateProfile(
-      name: newName,
-      email: newEmail,
-      avatarPath: _avatarPath,
-    );
 
-    if (!mounted) return;
+    try {
+      String avatarToSave = _avatarPath;
+      if (_pickedImageFile != null) {
+        avatarToSave = await StorageService().uploadImage(
+          file: _pickedImageFile!,
+          folder: 'avatars',
+        );
+      }
 
-    Navigator.pop(context);
+      await userRepo.updateProfile(
+        name: newName,
+        email: newEmail,
+        avatarPath: avatarToSave,
+      );
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        backgroundColor: AppColors.surfaceElevated,
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(9999),
-          side: const BorderSide(color: AppColors.borderHairline),
+      if (!mounted) return;
+
+      Navigator.pop(context);
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          backgroundColor: AppColors.surfaceElevated,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(9999),
+            side: const BorderSide(color: AppColors.borderHairline),
+          ),
+          content: Row(
+            children: [
+              const Icon(Icons.check_circle, color: AppColors.success, size: 20),
+              const SizedBox(width: 8),
+              Text(
+                'Profil berhasil diperbarui.',
+                style: AppTypography.bodySm.copyWith(color: AppColors.textPrimary),
+              ),
+            ],
+          ),
         ),
-        content: Row(
-          children: [
-            const Icon(Icons.check_circle, color: AppColors.success, size: 20),
-            const SizedBox(width: 8),
-            Text(
-              'Profil berhasil diperbarui.',
-              style: AppTypography.bodySm.copyWith(color: AppColors.textPrimary),
-            ),
-          ],
+      );
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _isSaving = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          backgroundColor: AppColors.error,
+          behavior: SnackBarBehavior.floating,
+          content: Text(
+            'Gagal mengunggah foto profil: $e',
+            style: AppTypography.bodySm.copyWith(color: Colors.white),
+          ),
         ),
-      ),
-    );
+      );
+    }
   }
 
   InputDecoration _inputDecoration({
@@ -141,9 +171,8 @@ class _EditProfileModalState extends State<EditProfileModal> {
     final profile = userRepo.profile;
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
 
-    final hasLocalImage = _avatarPath.isNotEmpty &&
-        !_avatarPath.startsWith('http') &&
-        File(_avatarPath).existsSync();
+    final effectiveAvatar =
+        _avatarPath.isNotEmpty ? _avatarPath : profile.avatarUrl;
 
     return Container(
       decoration: const BoxDecoration(
@@ -235,18 +264,30 @@ class _EditProfileModalState extends State<EditProfileModal> {
                               ),
                               child: ClipRRect(
                                 borderRadius: BorderRadius.circular(9999),
-                                child: hasLocalImage
-                                    ? Image.file(
-                                        File(_avatarPath),
+                                child: _pickedImageBytes != null
+                                    ? Image.memory(
+                                        _pickedImageBytes!,
                                         fit: BoxFit.cover,
                                         width: double.infinity,
                                         height: double.infinity,
                                       )
                                     : CustomImage(
-                                        imageUrl: profile.avatarUrl,
+                                        imageUrl: effectiveAvatar,
                                         fit: BoxFit.cover,
                                         width: double.infinity,
                                         height: double.infinity,
+                                        fallback: Container(
+                                          color: AppColors.surfaceElevated,
+                                          child: Center(
+                                            child: Text(
+                                              profile.initials,
+                                              style: AppTypography.headlineMd.copyWith(
+                                                color: AppColors.primaryContainer,
+                                                fontWeight: FontWeight.bold,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
                                       ),
                               ),
                             ),
@@ -408,6 +449,7 @@ class _EditProfileModalState extends State<EditProfileModal> {
                         text: _isSaving ? 'Menyimpan...' : 'Simpan Perubahan',
                         leadingIcon: _isSaving ? null : Icons.save_outlined,
                         height: 48,
+                        isLoading: _isSaving,
                         onPressed: _isSaving ? null : _handleSave,
                       ),
                     ),
