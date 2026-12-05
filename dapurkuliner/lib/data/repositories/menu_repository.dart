@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/menu_item.dart';
@@ -9,6 +10,7 @@ class MenuRepository extends ChangeNotifier {
 
   late List<MenuItem> _items;
   late List<Restaurant> _partners;
+  StreamSubscription<List<Map<String, dynamic>>>? _menuSubscription;
   bool _isLoading = false;
   String? _errorMessage;
 
@@ -141,6 +143,7 @@ class MenuRepository extends ChangeNotifier {
       } else {
         _partners = partnerRows.map(_partnerFromRow).toList();
       }
+      _subscribeToMenuChanges();
     } catch (e) {
       _errorMessage = 'Gagal memuat data dari Supabase: $e';
       debugPrint('Error loading menu/partners from Supabase: $e');
@@ -388,5 +391,28 @@ class MenuRepository extends ChangeNotifier {
       _isLoading = false;
       notifyListeners();
     }
+  }
+
+  void _subscribeToMenuChanges() {
+    _menuSubscription?.cancel();
+    _menuSubscription = _client
+        .from('menu_items')
+        .stream(primaryKey: ['id'])
+        .order('created_at', ascending: false)
+        .listen(
+      (rows) {
+        _items = rows.map(_menuFromRow).toList();
+        notifyListeners();
+      },
+      onError: (Object error) {
+        debugPrint('Realtime menu stream error: $error');
+      },
+    );
+  }
+
+  @override
+  void dispose() {
+    _menuSubscription?.cancel();
+    super.dispose();
   }
 }

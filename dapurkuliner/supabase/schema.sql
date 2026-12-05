@@ -145,3 +145,9 @@ CREATE POLICY "Allow delete dapur-kuliner-images"
   FOR DELETE
   TO anon, authenticated
   USING (bucket_id = 'dapur-kuliner-images');
+
+-- Enable Realtime replication for menu_items and menu_reviews
+ALTER TABLE public.menu_items REPLICA IDENTITY FULL;
+ALTER TABLE public.menu_reviews REPLICA IDENTITY FULL;
+ALTER PUBLICATION supabase_realtime ADD TABLE public.menu_items;
+ALTER PUBLICATION supabase_realtime ADD TABLE public.menu_reviews;

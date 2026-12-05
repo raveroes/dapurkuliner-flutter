@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -6,12 +7,14 @@ import '../../core/theme/app_typography.dart';
 import '../../core/widgets/custom_image.dart';
 import '../../core/widgets/interactive_scale.dart';
 import '../../core/widgets/brand_logo.dart';
+import '../../core/widgets/live_pulse_dot.dart';
 import '../../core/widgets/shimmer_skeleton.dart';
 import '../../data/models/menu_item.dart';
 import '../../data/repositories/menu_repository.dart';
 import '../../data/repositories/review_repository.dart';
 import '../../data/repositories/user_repository.dart';
 import 'widgets/menu_reviews_modal.dart';
+import 'widgets/random_menu_wheel_modal.dart';
 
 class HomeScreen extends StatefulWidget {
   final Function(int)? onNavigateTab;
@@ -23,7 +26,35 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  static const List<String> _searchHints = [
+    'Cari nasi goreng, ayam geprek...',
+    'Cari minuman segar sekitar Polimedia...',
+    'Cari jajanan hemat mahasiswa...',
+  ];
+
+  final TextEditingController _searchController = TextEditingController();
   String _selectedCategory = 'Semua';
+  String _searchQuery = '';
+  int _hintIndex = 0;
+  Timer? _hintTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    _hintTimer = Timer.periodic(const Duration(seconds: 3), (_) {
+      if (!mounted || _searchQuery.isNotEmpty) return;
+      setState(() {
+        _hintIndex = (_hintIndex + 1) % _searchHints.length;
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    _hintTimer?.cancel();
+    _searchController.dispose();
+    super.dispose();
+  }
 
   final List<Map<String, dynamic>> _filterCategories = [
     {'name': 'Semua', 'icon': Icons.restaurant_menu},
@@ -43,35 +74,46 @@ class _HomeScreenState extends State<HomeScreen> {
     final menuRepo = context.watch<MenuRepository>();
     final publishedItems = menuRepo.publishedItems;
 
-    // Filter menu items based on selected category
+    // Filter menu items based on selected category and search query
+    final query = _searchQuery.trim().toLowerCase();
     final displayItems = publishedItems.where((item) {
-      if (_selectedCategory == 'Semua') return true;
-      return item.category.toLowerCase().contains(_selectedCategory.toLowerCase());
+      final matchesCategory = _selectedCategory == 'Semua' ||
+          item.category.toLowerCase().contains(_selectedCategory.toLowerCase());
+      final matchesQuery = query.isEmpty ||
+          item.name.toLowerCase().contains(query) ||
+          item.restaurantName.toLowerCase().contains(query) ||
+          item.category.toLowerCase().contains(query);
+      return matchesCategory && matchesQuery;
     }).toList();
 
     return Scaffold(
       backgroundColor: AppColors.surfaceBase,
-      body: RefreshIndicator(
-        color: AppColors.primaryContainer,
-        backgroundColor: AppColors.surfaceElevated,
-        onRefresh: () async {
-          final reviewRepo = context.read<ReviewRepository>();
-          await Future.wait([
-            menuRepo.loadMenus(),
-            reviewRepo.loadReviews(),
-          ]);
-        },
-        child: CustomScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          slivers: [
-          // App Bar with Logo & Location
-          SliverAppBar(
-            pinned: true,
-            floating: true,
-            backgroundColor: AppColors.surfaceBase.withValues(alpha: 0.9),
-            elevation: 0,
-            toolbarHeight: 64,
-            titleSpacing: 20,
+      body: SafeArea(
+        bottom: false,
+        child: RefreshIndicator(
+          color: AppColors.primaryContainer,
+          backgroundColor: AppColors.surfaceElevated,
+          onRefresh: () async {
+            final reviewRepo = context.read<ReviewRepository>();
+            await Future.wait([
+              menuRepo.loadMenus(),
+              reviewRepo.loadReviews(),
+            ]);
+          },
+          child: CustomScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            slivers: [
+            // App Bar with Logo & Location (collapses/floats smoothly on scroll)
+            SliverAppBar(
+              primary: false,
+              pinned: false,
+              floating: true,
+              snap: true,
+              backgroundColor: AppColors.surfaceBase,
+              surfaceTintColor: Colors.transparent,
+              elevation: 0,
+              toolbarHeight: 64,
+              titleSpacing: 20,
             title: Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
@@ -114,6 +156,31 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
             actions: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                margin: const EdgeInsets.only(right: 8),
+                decoration: BoxDecoration(
+                  color: AppColors.surfaceElevated,
+                  borderRadius: BorderRadius.circular(9999),
+                  border: Border.all(
+                    color: AppColors.success.withValues(alpha: 0.35),
+                  ),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const LivePulseDot(),
+                    const SizedBox(width: 6),
+                    Text(
+                      'Live',
+                      style: AppTypography.labelSm.copyWith(
+                        color: AppColors.success,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
               IconButton(
                 icon: Container(
                   width: 40,
@@ -135,16 +202,13 @@ class _HomeScreenState extends State<HomeScreen> {
             ],
           ),
 
-          // Body Content
+          // Collapsing Greeting Section
           SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const SizedBox(height: 12),
-
-                  // Greeting Section
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -205,82 +269,97 @@ class _HomeScreenState extends State<HomeScreen> {
                     'Pilihan menu terverifikasi langsung dari mitra UMKM kuliner.',
                     style: AppTypography.bodySm.copyWith(height: 1.4),
                   ),
-                  const SizedBox(height: 24),
+                ],
+              ),
+            ),
+          ),
 
-                  // Quick Filter Pills (Horizontal Scroll)
-                  Text(
-                    'Jelajahi Berdasarkan Kategori',
-                    style: AppTypography.labelMd.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  SizedBox(
-                    height: 44,
-                    child: ListView.separated(
-                      scrollDirection: Axis.horizontal,
-                      itemCount: _filterCategories.length,
-                      separatorBuilder: (_, __) => const SizedBox(width: 8),
-                      itemBuilder: (context, index) {
-                        final cat = _filterCategories[index];
-                        final isSelected = _selectedCategory == cat['name'];
-                        return GestureDetector(
-                          onTap: () {
-                            setState(() {
-                              _selectedCategory = cat['name'] as String;
-                            });
-                          },
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 200),
-                            padding: const EdgeInsets.symmetric(horizontal: 16),
+          // Pinned Search Bar & Category Filter
+          SliverPersistentHeader(
+            pinned: true,
+            delegate: _StickySearchAndFilterDelegate(
+              searchController: _searchController,
+              searchQuery: _searchQuery,
+              hintText: _searchHints[_hintIndex],
+              onSearchChanged: (value) => setState(() => _searchQuery = value),
+              onClearSearch: () {
+                _searchController.clear();
+                setState(() => _searchQuery = '');
+              },
+              categories: _filterCategories,
+              selectedCategory: _selectedCategory,
+              onSelectCategory: (name) => setState(() => _selectedCategory = name),
+            ),
+          ),
+
+          // Body Content
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const SizedBox(height: 16),
+                  InteractiveScale(
+                    onTap: () => showRandomMenuWheelModal(context),
+                    child: Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [
+                            AppColors.primaryContainer.withValues(alpha: 0.22),
+                            AppColors.surfaceElevated,
+                          ],
+                          begin: Alignment.centerLeft,
+                          end: Alignment.centerRight,
+                        ),
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(
+                          color: AppColors.primaryContainer.withValues(alpha: 0.45),
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 40,
+                            height: 40,
                             decoration: BoxDecoration(
-                              color: isSelected
-                                  ? AppColors.primaryContainer
-                                  : AppColors.surfaceElevated,
-                              borderRadius: BorderRadius.circular(9999),
-                              border: Border.all(
-                                color: isSelected
-                                    ? Colors.transparent
-                                    : AppColors.borderHairline,
-                              ),
-                              boxShadow: isSelected
-                                  ? [
-                                      BoxShadow(
-                                        color: AppColors.primaryContainer.withValues(alpha: 0.3),
-                                        blurRadius: 10,
-                                        offset: const Offset(0, 2),
-                                      ),
-                                    ]
-                                  : null,
+                              color: AppColors.primaryContainer,
+                              borderRadius: BorderRadius.circular(12),
                             ),
-                            child: Row(
+                            child: const Icon(
+                              Icons.casino_outlined,
+                              color: AppColors.actionLight,
+                              size: 22,
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Icon(
-                                  cat['icon'] as IconData,
-                                  size: 18,
-                                  color: isSelected
-                                      ? AppColors.actionLight
-                                      : AppColors.secondary,
-                                ),
-                                const SizedBox(width: 6),
                                 Text(
-                                  cat['name'] as String,
-                                  style: AppTypography.labelMd.copyWith(
-                                    color: isSelected
-                                        ? AppColors.actionLight
-                                        : AppColors.textSecondary,
-                                    fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
-                                  ),
+                                  'Bingung Mau Makan Apa?',
+                                  style: AppTypography.headlineSm.copyWith(fontSize: 14),
+                                ),
+                                Text(
+                                  'Putar roda pilihan acak menu UMKM Depok',
+                                  style: AppTypography.bodySm.copyWith(fontSize: 11),
                                 ),
                               ],
                             ),
                           ),
-                        );
-                      },
+                          const Icon(
+                            Icons.arrow_forward_ios_rounded,
+                            size: 16,
+                            color: AppColors.primaryContainer,
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                  const SizedBox(height: 18),
+                  const SizedBox(height: 16),
 
                   // Featured Promo Banner
                   Container(
@@ -848,6 +927,182 @@ class _HomeScreenState extends State<HomeScreen> {
         ],
       ),
       ),
+      ),
     );
+  }
+}
+
+class _StickySearchAndFilterDelegate extends SliverPersistentHeaderDelegate {
+  final TextEditingController searchController;
+  final String searchQuery;
+  final String hintText;
+  final ValueChanged<String> onSearchChanged;
+  final VoidCallback onClearSearch;
+  final List<Map<String, dynamic>> categories;
+  final String selectedCategory;
+  final ValueChanged<String> onSelectCategory;
+
+  _StickySearchAndFilterDelegate({
+    required this.searchController,
+    required this.searchQuery,
+    required this.hintText,
+    required this.onSearchChanged,
+    required this.onClearSearch,
+    required this.categories,
+    required this.selectedCategory,
+    required this.onSelectCategory,
+  });
+
+  @override
+  double get minExtent => 122;
+
+  @override
+  double get maxExtent => 122;
+
+  @override
+  Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
+    final isPinned = shrinkOffset > 0 || overlapsContent;
+    return Container(
+      decoration: BoxDecoration(
+        color: isPinned ? AppColors.surfaceElevated : AppColors.surfaceBase,
+        border: Border(
+          bottom: BorderSide(
+            color: isPinned ? AppColors.borderHairline : Colors.transparent,
+          ),
+        ),
+        boxShadow: isPinned
+            ? [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.18),
+                  blurRadius: 10,
+                  offset: const Offset(0, 3),
+                ),
+              ]
+            : null,
+      ),
+      padding: const EdgeInsets.fromLTRB(20, 10, 20, 12),
+      child: Column(
+        children: [
+          Container(
+            height: 44,
+            decoration: BoxDecoration(
+              color: isPinned ? AppColors.surfaceContainer : AppColors.surfaceElevated,
+              borderRadius: BorderRadius.circular(9999),
+              border: Border.all(color: AppColors.borderHairline),
+            ),
+            child: Stack(
+              alignment: Alignment.centerLeft,
+              children: [
+                if (searchQuery.isEmpty)
+                  IgnorePointer(
+                    child: Padding(
+                      padding: const EdgeInsets.only(left: 44, right: 16),
+                      child: AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 350),
+                        transitionBuilder: (child, anim) => FadeTransition(
+                          opacity: anim,
+                          child: SlideTransition(
+                            position: Tween<Offset>(
+                              begin: const Offset(0, 0.25),
+                              end: Offset.zero,
+                            ).animate(anim),
+                            child: child,
+                          ),
+                        ),
+                        child: Align(
+                          key: ValueKey(hintText),
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            hintText,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.bodySm.copyWith(
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                TextField(
+                  controller: searchController,
+                  onChanged: onSearchChanged,
+                  style: AppTypography.bodyMd.copyWith(fontSize: 13),
+                  textInputAction: TextInputAction.search,
+                  decoration: InputDecoration(
+                    prefixIcon: const Icon(Icons.search, size: 18, color: AppColors.textSecondary),
+                    prefixIconConstraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+                    suffixIcon: searchQuery.isNotEmpty
+                        ? IconButton(
+                            icon: const Icon(Icons.close, size: 16, color: AppColors.textSecondary),
+                            onPressed: onClearSearch,
+                          )
+                        : null,
+                    border: InputBorder.none,
+                    contentPadding: const EdgeInsets.symmetric(vertical: 11),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            height: 40,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: categories.length,
+              separatorBuilder: (_, __) => const SizedBox(width: 8),
+              itemBuilder: (context, index) {
+                final cat = categories[index];
+                final isSelected = selectedCategory == cat['name'];
+                return GestureDetector(
+                  onTap: () => onSelectCategory(cat['name'] as String),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    decoration: BoxDecoration(
+                      color: isSelected
+                          ? AppColors.primaryContainer
+                          : AppColors.surfaceElevated,
+                      borderRadius: BorderRadius.circular(9999),
+                      border: Border.all(
+                        color: isSelected
+                            ? Colors.transparent
+                            : AppColors.borderHairline,
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          cat['icon'] as IconData,
+                          size: 16,
+                          color: isSelected ? AppColors.actionLight : AppColors.secondary,
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          cat['name'] as String,
+                          style: AppTypography.labelMd.copyWith(
+                            fontSize: 12,
+                            color: isSelected ? AppColors.actionLight : AppColors.textSecondary,
+                            fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  bool shouldRebuild(covariant _StickySearchAndFilterDelegate oldDelegate) {
+    return oldDelegate.selectedCategory != selectedCategory ||
+        oldDelegate.searchQuery != searchQuery ||
+        oldDelegate.hintText != hintText;
   }
 }

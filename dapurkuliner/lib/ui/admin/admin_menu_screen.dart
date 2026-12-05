@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/custom_image.dart';
+import '../../core/widgets/live_pulse_dot.dart';
 import '../../core/widgets/pill_button.dart';
+import '../../core/widgets/top_toast.dart';
 import '../../data/models/menu_item.dart';
 import '../../data/models/restaurant.dart';
 import '../../data/repositories/menu_repository.dart';
@@ -262,18 +265,13 @@ class _AdminMenuScreenState extends State<AdminMenuScreen> {
               ),
             ),
             onPressed: () async {
-              final messenger = ScaffoldMessenger.of(context);
               await context.read<MenuRepository>().resetToDefaultData();
               if (!ctx.mounted) return;
               Navigator.pop(ctx);
-              messenger.showSnackBar(
-                SnackBar(
-                  backgroundColor: AppColors.surfaceElevated,
-                  content: Text(
-                    'Data menu & mitra berhasil direset ke data awal.',
-                    style: AppTypography.bodySm,
-                  ),
-                ),
+              if (!mounted) return;
+              TopToast.show(
+                context,
+                message: 'Data menu & mitra berhasil direset ke data awal.',
               );
             },
             child: const Text('Reset'),
@@ -317,11 +315,9 @@ class _AdminMenuScreenState extends State<AdminMenuScreen> {
             onPressed: () {
               context.read<MenuRepository>().deleteMenuItem(item.id);
               Navigator.pop(context);
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  backgroundColor: AppColors.surfaceElevated,
-                  content: Text('Menu berhasil dihapus.', style: AppTypography.bodySm),
-                ),
+              TopToast.show(
+                context,
+                message: 'Menu berhasil dihapus.',
               );
             },
             child: const Text('Hapus'),
@@ -400,6 +396,31 @@ class _AdminMenuScreenState extends State<AdminMenuScreen> {
               ),
             ),
             actions: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                margin: const EdgeInsets.only(right: 8),
+                decoration: BoxDecoration(
+                  color: AppColors.surfaceElevated,
+                  borderRadius: BorderRadius.circular(9999),
+                  border: Border.all(
+                    color: AppColors.success.withValues(alpha: 0.35),
+                  ),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const LivePulseDot(),
+                    const SizedBox(width: 6),
+                    Text(
+                      'Live',
+                      style: AppTypography.labelSm.copyWith(
+                        color: AppColors.success,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
               TextButton.icon(
                 style: TextButton.styleFrom(
                   backgroundColor: AppColors.surfaceElevated,
@@ -549,11 +570,9 @@ class _AdminMenuScreenState extends State<AdminMenuScreen> {
                         child: IconButton(
                           icon: const Icon(Icons.swap_vert, size: 20, color: AppColors.textPrimary),
                           onPressed: () {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                backgroundColor: AppColors.surfaceElevated,
-                                content: Text('Diurutkan berdasarkan yang terbaru.', style: AppTypography.bodySm),
-                              ),
+                            TopToast.show(
+                              context,
+                              message: 'Diurutkan berdasarkan yang terbaru.',
                             );
                           },
                         ),
@@ -620,7 +639,58 @@ class _AdminMenuScreenState extends State<AdminMenuScreen> {
                       separatorBuilder: (_, __) => const SizedBox(height: 16),
                       itemBuilder: (context, index) {
                         final item = filteredItems[index];
-                        return _buildMenuItemCrudCard(item, menuRepo);
+                        final nextAvailable = !item.isAvailable;
+                        final actionColor =
+                            nextAvailable ? AppColors.success : AppColors.secondary;
+                        return Dismissible(
+                          key: ValueKey('admin_menu_${item.id}'),
+                          direction: DismissDirection.startToEnd,
+                          background: Container(
+                            alignment: Alignment.centerLeft,
+                            padding: const EdgeInsets.only(left: 20),
+                            decoration: BoxDecoration(
+                              color: actionColor.withValues(alpha: 0.16),
+                              borderRadius: BorderRadius.circular(20),
+                              border: Border.all(
+                                color: actionColor.withValues(alpha: 0.35),
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  nextAvailable
+                                      ? Icons.check_circle_outline
+                                      : Icons.pause_circle_outline,
+                                  color: actionColor,
+                                  size: 22,
+                                ),
+                                const SizedBox(width: 8),
+                                Text(
+                                  nextAvailable ? 'Tandai Tersedia' : 'Tandai Habis',
+                                  style: AppTypography.labelMd.copyWith(
+                                    color: actionColor,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          confirmDismiss: (_) async {
+                            HapticFeedback.mediumImpact();
+                            await menuRepo.updateMenuItem(
+                              item.copyWith(isAvailable: nextAvailable),
+                            );
+                            if (!context.mounted) return false;
+                            TopToast.show(
+                              context,
+                              message:
+                                  '${item.name} ditandai ${nextAvailable ? "Tersedia" : "Habis"}.',
+                            );
+                            return false;
+                          },
+                          child: _buildMenuItemCrudCard(item, menuRepo),
+                        );
                       },
                     ),
                   ] else ...[
