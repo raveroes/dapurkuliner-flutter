@@ -155,7 +155,7 @@ class _AuthScreenState extends State<AuthScreen> {
               ),
             ),
             SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
@@ -190,7 +190,7 @@ class _AuthScreenState extends State<AuthScreen> {
                     'Eksplorasi Kuliner & UMKM Lokal Depok',
                     style: AppTypography.bodySm,
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 28),
 
                   // Segmented Pill Switcher (Masuk / Daftar)
                   Container(

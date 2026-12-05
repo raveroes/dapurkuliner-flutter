@@ -580,23 +580,27 @@ class _AdminMenuScreenState extends State<AdminMenuScreen> {
                       ],
                     ),
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 24),
 
                   // Section Header
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        'DAFTAR MENU AKTIF (${filteredItems.length} DITAMPILKAN)',
-                        style: AppTypography.labelSm.copyWith(letterSpacing: 0.5),
+                      Expanded(
+                        child: Text(
+                          'DAFTAR MENU AKTIF (${filteredItems.length} DITAMPILKAN)',
+                          style: AppTypography.labelSm.copyWith(letterSpacing: 0.5),
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
+                      const SizedBox(width: 8),
                       Text(
                         'Urut: Teranyar',
                         style: AppTypography.labelSm.copyWith(color: AppColors.primaryContainer),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 14),
 
                   // Menu Items CRUD List
                   if (filteredItems.isEmpty)
@@ -613,7 +617,7 @@ class _AdminMenuScreenState extends State<AdminMenuScreen> {
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
                       itemCount: filteredItems.length,
-                      separatorBuilder: (_, __) => const SizedBox(height: 14),
+                      separatorBuilder: (_, __) => const SizedBox(height: 16),
                       itemBuilder: (context, index) {
                         final item = filteredItems[index];
                         return _buildMenuItemCrudCard(item, menuRepo);
@@ -920,7 +924,7 @@ class _AdminMenuScreenState extends State<AdminMenuScreen> {
 
   Widget _buildMenuItemCrudCard(MenuItem item, MenuRepository menuRepo) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: AppColors.surfaceContainer,
         borderRadius: BorderRadius.circular(24),

@@ -108,6 +108,8 @@ class MenuRepository extends ChangeNotifier {
     };
   }
 
+  Future<void> loadMenus() => _loadDataFromSupabase();
+
   Future<void> _loadDataFromSupabase() async {
     _isLoading = true;
     _errorMessage = null;

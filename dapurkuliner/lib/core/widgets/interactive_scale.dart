@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 class InteractiveScale extends StatefulWidget {
   final Widget child;
@@ -32,14 +33,17 @@ class _InteractiveScaleState extends State<InteractiveScale> {
       onEnter: (_) => setState(() => _isHovered = true),
       onExit: (_) => setState(() => _isHovered = false),
       child: GestureDetector(
-        onTapDown: (_) => setState(() => _isPressed = true),
+        onTapDown: (_) {
+          HapticFeedback.selectionClick();
+          setState(() => _isPressed = true);
+        },
         onTapUp: (_) => setState(() => _isPressed = false),
         onTapCancel: () => setState(() => _isPressed = false),
         onTap: widget.onTap,
         child: AnimatedScale(
           scale: scale,
-          duration: const Duration(milliseconds: 140),
-          curve: Curves.easeOutCubic,
+          duration: Duration(milliseconds: _isPressed ? 110 : 220),
+          curve: _isPressed ? Curves.easeOutCubic : Curves.easeOutBack,
           child: widget.child,
         ),
       ),

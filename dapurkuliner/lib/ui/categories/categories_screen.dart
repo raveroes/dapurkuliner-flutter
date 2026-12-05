@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/custom_image.dart';
 import '../../core/widgets/interactive_scale.dart';
 import '../../core/widgets/brand_logo.dart';
+import '../../core/widgets/shimmer_skeleton.dart';
 import '../../data/models/menu_item.dart';
 import '../../data/repositories/menu_repository.dart';
 import '../../data/repositories/review_repository.dart';
@@ -95,8 +97,19 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.surfaceBase,
-      body: CustomScrollView(
-        slivers: [
+      body: RefreshIndicator(
+        color: AppColors.primaryContainer,
+        backgroundColor: AppColors.surfaceElevated,
+        onRefresh: () async {
+          final reviewRepo = context.read<ReviewRepository>();
+          await Future.wait([
+            menuRepo.loadMenus(),
+            reviewRepo.loadReviews(),
+          ]);
+        },
+        child: CustomScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          slivers: [
           // Fixed Header
           SliverAppBar(
             pinned: true,
@@ -181,12 +194,12 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                     'Kategori Kuliner & Menu UMKM',
                     style: AppTypography.headlineLgMobile.copyWith(fontWeight: FontWeight.bold),
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 6),
                   Text(
                     'Jelajahi Berdasarkan Kategori untuk menemukan menu favorit UMKM Tanah Baru & Beji',
-                    style: AppTypography.bodySm,
+                    style: AppTypography.bodySm.copyWith(height: 1.4),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 24),
 
                   // Search Bar
                   Container(
@@ -255,45 +268,71 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                       ],
                     ),
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 28),
 
                   // Kategori Unggulan Section
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Row(
-                        children: [
-                          Text('Kategori Unggulan', style: AppTypography.headlineSm),
-                          const SizedBox(width: 8),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                            decoration: BoxDecoration(
-                              color: AppColors.surfaceElevated,
-                              borderRadius: BorderRadius.circular(9999),
+                      Expanded(
+                        child: Row(
+                          children: [
+                            Flexible(
+                              child: Text(
+                                'Kategori Unggulan',
+                                style: AppTypography.headlineSm,
+                                overflow: TextOverflow.ellipsis,
+                              ),
                             ),
-                            child: Text(
-                              '${categoriesData.length} Khas',
-                              style: AppTypography.labelSm.copyWith(color: AppColors.primaryContainer),
+                            const SizedBox(width: 8),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                              decoration: BoxDecoration(
+                                color: AppColors.surfaceElevated,
+                                borderRadius: BorderRadius.circular(9999),
+                              ),
+                              child: Text(
+                                '${categoriesData.length} Khas',
+                                style: AppTypography.labelSm.copyWith(color: AppColors.primaryContainer),
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
+                      const SizedBox(width: 8),
                       Text('Harga Terendah Real-Time', style: AppTypography.labelSm),
                     ],
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 14),
 
                   // 2-Column Dynamic Category Cards Grid
-                  GridView.builder(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
-                      crossAxisSpacing: 14,
-                      mainAxisSpacing: 14,
-                      childAspectRatio: 0.74,
-                    ),
-                    itemCount: filteredCategories.length,
+                  AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 300),
+                    child: menuRepo.isLoading && menuRepo.publishedItems.isEmpty
+                        ? GridView.builder(
+                            key: const ValueKey('cat_grid_shimmer'),
+                            shrinkWrap: true,
+                            physics: const NeverScrollableScrollPhysics(),
+                            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                              crossAxisCount: 2,
+                              crossAxisSpacing: 16,
+                              mainAxisSpacing: 16,
+                              childAspectRatio: 0.72,
+                            ),
+                            itemCount: 4,
+                            itemBuilder: (_, __) => const CategorySkeleton(),
+                          )
+                        : GridView.builder(
+                            key: ValueKey('cat_grid_${filteredCategories.length}'),
+                            shrinkWrap: true,
+                            physics: const NeverScrollableScrollPhysics(),
+                            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                              crossAxisCount: 2,
+                              crossAxisSpacing: 16,
+                              mainAxisSpacing: 16,
+                              childAspectRatio: 0.72,
+                            ),
+                            itemCount: filteredCategories.length,
                     itemBuilder: (context, index) {
                       final cat = filteredCategories[index];
                       final catTitle = cat['title'] as String;
@@ -324,6 +363,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                         ),
                       );
                     },
+                          ),
                   ),
                   const SizedBox(height: 28),
 
@@ -364,9 +404,18 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
 
                   // Dynamic Menu List from MenuRepository
                   AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 280),
-                    child: filteredMenuItems.isEmpty
-                        ? Container(
+                    duration: const Duration(milliseconds: 300),
+                    child: menuRepo.isLoading && filteredMenuItems.isEmpty
+                        ? const Column(
+                            key: ValueKey('cat_list_shimmer'),
+                            children: [
+                              MenuCardSkeleton(),
+                              SizedBox(height: 16),
+                              MenuCardSkeleton(),
+                            ],
+                          )
+                        : filteredMenuItems.isEmpty
+                            ? Container(
                             key: const ValueKey('cat_empty'),
                             width: double.infinity,
                             padding: const EdgeInsets.symmetric(vertical: 36, horizontal: 20),
@@ -453,6 +502,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
           ),
         ],
       ),
+      ),
     );
   }
 
@@ -529,7 +579,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
             ),
           ],
         ),
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(18),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -662,7 +712,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
             ),
           ],
         ),
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(18),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -765,11 +815,15 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                               ),
                               const SizedBox(width: 6),
                               GestureDetector(
-                                onTap: () => userRepo.toggleSavedMenu(item.id),
+                                onTap: () {
+                                  HapticFeedback.lightImpact();
+                                  userRepo.toggleSavedMenu(item.id);
+                                },
                                 child: AnimatedContainer(
-                                  duration: const Duration(milliseconds: 200),
-                                  width: 28,
-                                  height: 28,
+                                  duration: const Duration(milliseconds: 220),
+                                  curve: Curves.easeOutCubic,
+                                  width: 30,
+                                  height: 30,
                                   decoration: BoxDecoration(
                                     color: isSaved
                                         ? AppColors.primaryContainer.withValues(alpha: 0.2)
@@ -781,12 +835,23 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                                           : AppColors.borderHairline,
                                     ),
                                   ),
-                                  child: Icon(
-                                    isSaved ? Icons.bookmark : Icons.bookmark_outline,
-                                    size: 15,
-                                    color: isSaved
-                                        ? AppColors.primaryContainer
-                                        : AppColors.textSecondary,
+                                  child: AnimatedSwitcher(
+                                    duration: const Duration(milliseconds: 240),
+                                    transitionBuilder: (child, anim) => ScaleTransition(
+                                      scale: CurvedAnimation(
+                                        parent: anim,
+                                        curve: Curves.easeOutBack,
+                                      ),
+                                      child: child,
+                                    ),
+                                    child: Icon(
+                                      isSaved ? Icons.bookmark : Icons.bookmark_outline,
+                                      key: ValueKey<bool>(isSaved),
+                                      size: 16,
+                                      color: isSaved
+                                          ? AppColors.primaryContainer
+                                          : AppColors.textSecondary,
+                                    ),
                                   ),
                                 ),
                               ),
@@ -819,14 +884,18 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(
-                            item.formattedPrice,
-                            style: AppTypography.headlineSm.copyWith(
-                              color: AppColors.primaryContainer,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 15,
+                          Expanded(
+                            child: Text(
+                              item.formattedPrice,
+                              style: AppTypography.headlineSm.copyWith(
+                                color: AppColors.primaryContainer,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 15,
+                              ),
+                              overflow: TextOverflow.ellipsis,
                             ),
                           ),
+                          const SizedBox(width: 8),
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                             decoration: BoxDecoration(

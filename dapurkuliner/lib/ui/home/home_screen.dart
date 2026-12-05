@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/custom_image.dart';
 import '../../core/widgets/interactive_scale.dart';
 import '../../core/widgets/brand_logo.dart';
+import '../../core/widgets/shimmer_skeleton.dart';
 import '../../data/models/menu_item.dart';
 import '../../data/repositories/menu_repository.dart';
 import '../../data/repositories/review_repository.dart';
@@ -49,8 +51,19 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.surfaceBase,
-      body: CustomScrollView(
-        slivers: [
+      body: RefreshIndicator(
+        color: AppColors.primaryContainer,
+        backgroundColor: AppColors.surfaceElevated,
+        onRefresh: () async {
+          final reviewRepo = context.read<ReviewRepository>();
+          await Future.wait([
+            menuRepo.loadMenus(),
+            reviewRepo.loadReviews(),
+          ]);
+        },
+        child: CustomScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          slivers: [
           // App Bar with Logo & Location
           SliverAppBar(
             pinned: true,
@@ -187,12 +200,12 @@ class _HomeScreenState extends State<HomeScreen> {
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 6),
                   Text(
                     'Pilihan menu terverifikasi langsung dari mitra UMKM kuliner.',
-                    style: AppTypography.bodySm,
+                    style: AppTypography.bodySm.copyWith(height: 1.4),
                   ),
-                  const SizedBox(height: 18),
+                  const SizedBox(height: 24),
 
                   // Quick Filter Pills (Horizontal Scroll)
                   Text(
@@ -202,7 +215,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       color: AppColors.textPrimary,
                     ),
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 12),
                   SizedBox(
                     height: 44,
                     child: ListView.separated(
@@ -372,43 +385,52 @@ class _HomeScreenState extends State<HomeScreen> {
                       ],
                     ),
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 28),
 
                   // Section Title: Menu & Resto Pilihan (Synchronized Live with MenuRepository)
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Row(
-                        children: [
-                          Text('Menu & Resto Pilihan', style: AppTypography.headlineMd),
-                          const SizedBox(width: 8),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                            decoration: BoxDecoration(
-                              color: AppColors.primaryContainer.withValues(alpha: 0.2),
-                              borderRadius: BorderRadius.circular(9999),
-                              border: Border.all(
-                                color: AppColors.primaryContainer.withValues(alpha: 0.3),
+                      Expanded(
+                        child: Row(
+                          children: [
+                            Flexible(
+                              child: Text(
+                                'Menu & Resto Pilihan',
+                                style: AppTypography.headlineMd,
+                                overflow: TextOverflow.ellipsis,
                               ),
                             ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Icon(Icons.local_fire_department,
-                                    size: 13, color: AppColors.primaryContainer),
-                                const SizedBox(width: 2),
-                                Text(
-                                  '${displayItems.length} Menu',
-                                  style: AppTypography.labelSm.copyWith(
-                                    color: AppColors.primaryContainer,
-                                    fontWeight: FontWeight.bold,
-                                  ),
+                            const SizedBox(width: 8),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                              decoration: BoxDecoration(
+                                color: AppColors.primaryContainer.withValues(alpha: 0.2),
+                                borderRadius: BorderRadius.circular(9999),
+                                border: Border.all(
+                                  color: AppColors.primaryContainer.withValues(alpha: 0.3),
                                 ),
-                              ],
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(Icons.local_fire_department,
+                                      size: 13, color: AppColors.primaryContainer),
+                                  const SizedBox(width: 2),
+                                  Text(
+                                    '${displayItems.length} Menu',
+                                    style: AppTypography.labelSm.copyWith(
+                                      color: AppColors.primaryContainer,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
+                      const SizedBox(width: 8),
                       TextButton(
                         onPressed: () {
                           if (widget.onNavigateTab != null) {
@@ -434,11 +456,22 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   const SizedBox(height: 14),
 
-                  // Empty State if no items in category
+                  // Shimmer / Empty / Menu List
                   AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 280),
-                    child: displayItems.isEmpty
-                        ? Container(
+                    duration: const Duration(milliseconds: 300),
+                    child: menuRepo.isLoading && displayItems.isEmpty
+                        ? const Column(
+                            key: ValueKey('home_shimmer'),
+                            children: [
+                              MenuCardSkeleton(),
+                              SizedBox(height: 16),
+                              MenuCardSkeleton(),
+                              SizedBox(height: 16),
+                              MenuCardSkeleton(),
+                            ],
+                          )
+                        : displayItems.isEmpty
+                            ? Container(
                             key: const ValueKey('home_empty'),
                             width: double.infinity,
                             padding: const EdgeInsets.symmetric(vertical: 36, horizontal: 20),
@@ -520,7 +553,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 child: InteractiveScale(
                                   onTap: () => _showMenuItemDetailModal(item),
                                   child: Container(
-                                    padding: const EdgeInsets.all(16),
+                                    padding: const EdgeInsets.all(18),
                                     decoration: BoxDecoration(
                                       color: AppColors.surfaceContainer,
                                       borderRadius: BorderRadius.circular(24),
@@ -660,11 +693,15 @@ class _HomeScreenState extends State<HomeScreen> {
                                               bottom: 10,
                                               right: 10,
                                               child: GestureDetector(
-                                                onTap: () => userRepo.toggleSavedMenu(item.id),
+                                                onTap: () {
+                                                  HapticFeedback.lightImpact();
+                                                  userRepo.toggleSavedMenu(item.id);
+                                                },
                                                 child: AnimatedContainer(
-                                                  duration: const Duration(milliseconds: 200),
-                                                  width: 34,
-                                                  height: 34,
+                                                  duration: const Duration(milliseconds: 220),
+                                                  curve: Curves.easeOutCubic,
+                                                  width: 36,
+                                                  height: 36,
                                                   decoration: BoxDecoration(
                                                     color: isSaved
                                                         ? AppColors.primaryContainer
@@ -676,12 +713,23 @@ class _HomeScreenState extends State<HomeScreen> {
                                                           : AppColors.borderHairline,
                                                     ),
                                                   ),
-                                                  child: Icon(
-                                                    isSaved ? Icons.bookmark : Icons.bookmark_outline,
-                                                    size: 18,
-                                                    color: isSaved
-                                                        ? AppColors.actionLight
-                                                        : AppColors.textPrimary,
+                                                  child: AnimatedSwitcher(
+                                                    duration: const Duration(milliseconds: 240),
+                                                    transitionBuilder: (child, anim) => ScaleTransition(
+                                                      scale: CurvedAnimation(
+                                                        parent: anim,
+                                                        curve: Curves.easeOutBack,
+                                                      ),
+                                                      child: child,
+                                                    ),
+                                                    child: Icon(
+                                                      isSaved ? Icons.bookmark : Icons.bookmark_outline,
+                                                      key: ValueKey<bool>(isSaved),
+                                                      size: 18,
+                                                      color: isSaved
+                                                          ? AppColors.actionLight
+                                                          : AppColors.textPrimary,
+                                                    ),
                                                   ),
                                                 ),
                                               ),
@@ -707,7 +755,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                                     item.description.isNotEmpty
                                                         ? item.description
                                                         : 'Menu lezat pilihan khas UMKM ${item.restaurantName}',
-                                                    style: AppTypography.bodySm,
+                                                    style: AppTypography.bodySm.copyWith(height: 1.4),
                                                     maxLines: 2,
                                                     overflow: TextOverflow.ellipsis,
                                                   ),
@@ -746,19 +794,25 @@ class _HomeScreenState extends State<HomeScreen> {
                                           child: Row(
                                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                             children: [
-                                              Row(
-                                                children: [
-                                                  const Icon(Icons.sell, size: 16, color: AppColors.tertiary),
-                                                  const SizedBox(width: 6),
-                                                  Text(
-                                                    item.formattedPrice,
-                                                    style: AppTypography.labelLg.copyWith(
-                                                      color: AppColors.primaryContainer,
-                                                      fontWeight: FontWeight.bold,
+                                              Expanded(
+                                                child: Row(
+                                                  children: [
+                                                    const Icon(Icons.sell, size: 16, color: AppColors.tertiary),
+                                                    const SizedBox(width: 6),
+                                                    Flexible(
+                                                      child: Text(
+                                                        item.formattedPrice,
+                                                        style: AppTypography.labelLg.copyWith(
+                                                          color: AppColors.primaryContainer,
+                                                          fontWeight: FontWeight.bold,
+                                                        ),
+                                                        overflow: TextOverflow.ellipsis,
+                                                      ),
                                                     ),
-                                                  ),
-                                                ],
+                                                  ],
+                                                ),
                                               ),
+                                              const SizedBox(width: 8),
                                               Container(
                                                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                                                 decoration: BoxDecoration(
@@ -792,6 +846,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
         ],
+      ),
       ),
     );
   }

@@ -5,6 +5,7 @@ import '../../core/theme/app_typography.dart';
 import '../../core/widgets/custom_image.dart';
 import '../../core/widgets/brand_logo.dart';
 import '../../core/widgets/pill_button.dart';
+import '../../core/widgets/shimmer_skeleton.dart';
 import '../../data/models/menu_item.dart';
 import '../../data/repositories/auth_repository.dart';
 import '../../data/repositories/menu_repository.dart';
@@ -614,19 +615,28 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                   ),
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 28),
 
                   // Curated Collection & Saved Spots Section (Dynamic Live Feed)
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Row(
-                        children: [
-                          const Icon(Icons.bookmark, color: AppColors.primaryContainer, size: 20),
-                          const SizedBox(width: 8),
-                          Text('Koleksi & Restoran Favorit', style: AppTypography.headlineMd),
-                        ],
+                      Expanded(
+                        child: Row(
+                          children: [
+                            const Icon(Icons.bookmark, color: AppColors.primaryContainer, size: 20),
+                            const SizedBox(width: 8),
+                            Flexible(
+                              child: Text(
+                                'Koleksi & Restoran Favorit',
+                                style: AppTypography.headlineMd,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
+                      const SizedBox(width: 8),
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                         decoration: BoxDecoration(
@@ -653,8 +663,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   // Horizontal Saved Spots Cards from dynamic data
                   AnimatedSwitcher(
                     duration: const Duration(milliseconds: 300),
-                    child: displayItems.isEmpty
-                        ? Container(
+                    child: menuRepo.isLoading && displayItems.isEmpty
+                        ? SizedBox(
+                            key: const ValueKey('profile_saved_shimmer'),
+                            height: 228,
+                            child: ListView.separated(
+                              scrollDirection: Axis.horizontal,
+                              itemCount: 3,
+                              separatorBuilder: (_, __) => const SizedBox(width: 16),
+                              itemBuilder: (_, __) => const SizedBox(
+                                width: 175,
+                                child: CategorySkeleton(),
+                              ),
+                            ),
+                          )
+                        : displayItems.isEmpty
+                            ? Container(
                             key: const ValueKey('empty_saved'),
                             width: double.infinity,
                             padding: const EdgeInsets.all(24),
@@ -679,11 +703,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           )
                         : SizedBox(
                             key: ValueKey('saved_${displayItems.length}'),
-                            height: 215,
+                            height: 228,
                             child: ListView.separated(
                               scrollDirection: Axis.horizontal,
                               itemCount: displayItems.length,
-                              separatorBuilder: (_, __) => const SizedBox(width: 14),
+                              separatorBuilder: (_, __) => const SizedBox(width: 16),
                               itemBuilder: (context, index) {
                                 final item = displayItems[index];
                                 final isFav = userRepo.isSaved(item.id);
@@ -868,7 +892,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ],
                     ),
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 28),
 
                   // App & Account Settings List
                   Row(
@@ -1059,13 +1083,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Widget _buildProfileStat(String value, String label) {
+    final targetCount = int.tryParse(value) ?? 0;
     return Column(
       children: [
-        Text(
-          value,
-          style: AppTypography.headlineMd.copyWith(fontWeight: FontWeight.bold),
+        TweenAnimationBuilder<int>(
+          tween: IntTween(begin: 0, end: targetCount),
+          duration: const Duration(milliseconds: 650),
+          curve: Curves.easeOutCubic,
+          builder: (context, animatedValue, _) => Text(
+            '$animatedValue',
+            style: AppTypography.headlineMd.copyWith(fontWeight: FontWeight.bold),
+          ),
         ),
-        const SizedBox(height: 2),
+        const SizedBox(height: 4),
         Text(
           label,
           style: AppTypography.labelSm.copyWith(fontSize: 11),
@@ -1085,7 +1115,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       onTap: onTap,
       child: Container(
         width: 195,
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: AppColors.surfaceContainerLow,
           borderRadius: BorderRadius.circular(20),
