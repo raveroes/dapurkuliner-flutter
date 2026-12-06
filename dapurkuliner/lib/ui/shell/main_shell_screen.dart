@@ -100,8 +100,8 @@ class _MainShellScreenState extends State<MainShellScreen> {
           ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black54,
-              blurRadius: 20,
+              color: Color(0x14000000),
+              blurRadius: 16,
               offset: Offset(0, -4),
             ),
           ],

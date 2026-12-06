@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'core/config/supabase_config.dart';
@@ -11,6 +12,7 @@ import 'ui/auth/auth_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle.dark);
   await Supabase.initialize(
     url: SupabaseConfig.supabaseUrl,
     // ignore: deprecated_member_use
@@ -45,7 +47,8 @@ class DapurKulinerApp extends StatelessWidget {
       child: MaterialApp(
         title: 'Dapur Kuliner',
         debugShowCheckedModeBanner: false,
-        theme: AppTheme.darkTheme,
+        theme: AppTheme.lightTheme,
+        themeMode: ThemeMode.light,
         home: const AuthScreen(),
       ),
     );

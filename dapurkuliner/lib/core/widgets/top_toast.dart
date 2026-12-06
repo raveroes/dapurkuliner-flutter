@@ -136,17 +136,17 @@ class _TopToastWidgetState extends State<_TopToastWidget>
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                 decoration: BoxDecoration(
                   color: widget.isError
-                      ? AppColors.errorContainer.withValues(alpha: 0.96)
-                      : AppColors.surfaceElevated.withValues(alpha: 0.96),
+                      ? AppColors.errorContainer.withValues(alpha: 0.98)
+                      : AppColors.surfaceContainer.withValues(alpha: 0.98),
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(
                     color: widget.isError
                         ? AppColors.error.withValues(alpha: 0.35)
-                        : AppColors.borderSubtle,
+                        : AppColors.borderHairline,
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.35),
+                      color: Colors.black.withValues(alpha: 0.12),
                       blurRadius: 16,
                       offset: const Offset(0, 6),
                     ),

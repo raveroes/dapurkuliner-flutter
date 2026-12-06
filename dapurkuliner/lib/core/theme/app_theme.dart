@@ -1,22 +1,23 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'app_colors.dart';
 import 'app_typography.dart';
 
 class AppTheme {
   AppTheme._();
 
-  static ThemeData get darkTheme {
+  static ThemeData get lightTheme {
     return ThemeData(
       useMaterial3: true,
-      brightness: Brightness.dark,
+      brightness: Brightness.light,
       scaffoldBackgroundColor: AppColors.surfaceBase,
       canvasColor: AppColors.surfaceBase,
       cardColor: AppColors.surfaceContainer,
-      colorScheme: const ColorScheme.dark(
-        primary: AppColors.primaryContainer,
+      colorScheme: const ColorScheme.light(
+        primary: AppColors.primary,
         onPrimary: AppColors.actionLight,
         secondary: AppColors.secondary,
-        onSecondary: AppColors.onSecondaryContainer,
+        onSecondary: AppColors.actionLight,
         surface: AppColors.surfaceContainer,
         onSurface: AppColors.textPrimary,
         error: AppColors.error,
@@ -25,6 +26,8 @@ class AppTheme {
       appBarTheme: const AppBarTheme(
         backgroundColor: AppColors.surfaceBase,
         foregroundColor: AppColors.textPrimary,
+        surfaceTintColor: Colors.transparent,
+        systemOverlayStyle: SystemUiOverlayStyle.dark,
         elevation: 0,
         scrolledUnderElevation: 0,
       ),

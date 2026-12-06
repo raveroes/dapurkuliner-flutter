@@ -1,49 +1,49 @@
 import 'package:flutter/material.dart';
 
-/// Design tokens for Sushimi Dark Culinary theme
+/// Design tokens for Dapur Kuliner Light Mode theme (Putih & Oranye)
 class AppColors {
   AppColors._();
 
   // Canvas & Surfaces
-  static const Color surfaceBase = Color(0xFF101114);
-  static const Color surfaceContainer = Color(0xFF1A1C22);
-  static const Color surfaceElevated = Color(0xFF24272E);
-  static const Color surfaceContainerLow = Color(0xFF1B1B1F);
-  static const Color surfaceContainerHigh = Color(0xFF292A2D);
-  static const Color surfaceContainerLowest = Color(0xFF0D0E11);
-  static const Color surfaceBright = Color(0xFF38393C);
-  static const Color surfaceVariant = Color(0xFF343538);
+  static const Color surfaceBase = Color(0xFFF8F9FA);
+  static const Color surfaceContainer = Color(0xFFFFFFFF);
+  static const Color surfaceElevated = Color(0xFFF1F5F9);
+  static const Color surfaceContainerLow = Color(0xFFF8FAFC);
+  static const Color surfaceContainerHigh = Color(0xFFE2E8F0);
+  static const Color surfaceContainerLowest = Color(0xFFFFFFFF);
+  static const Color surfaceBright = Color(0xFFE2E8F0);
+  static const Color surfaceVariant = Color(0xFFE2E8F0);
 
   // Brand Primaries & Accents
-  static const Color primaryContainer = Color(0xFFF4612D);
-  static const Color primary = Color(0xFFFFB59D);
-  static const Color onPrimary = Color(0xFF5D1800);
-  static const Color onPrimaryContainer = Color(0xFF521400);
+  static const Color primaryContainer = Color(0xFFFF6B00);
+  static const Color primary = Color(0xFFFF6B00);
+  static const Color onPrimary = Color(0xFFFFFFFF);
+  static const Color onPrimaryContainer = Color(0xFFFFFFFF);
 
   // Secondaries & Ratings
-  static const Color secondary = Color(0xFFFFA726);
-  static const Color secondaryVariant = Color(0xFFFFB961);
-  static const Color secondaryContainer = Color(0xFFE49102);
-  static const Color onSecondaryContainer = Color(0xFF533200);
+  static const Color secondary = Color(0xFFD97706);
+  static const Color secondaryVariant = Color(0xFFF59E0B);
+  static const Color secondaryContainer = Color(0xFFFEF3C7);
+  static const Color onSecondaryContainer = Color(0xFF78350F);
 
   // Tertiaries & Badges
-  static const Color tertiary = Color(0xFF77D1FF);
-  static const Color tertiaryContainer = Color(0xFF039CCF);
-  static const Color onTertiary = Color(0xFF003549);
+  static const Color tertiary = Color(0xFF0284C7);
+  static const Color tertiaryContainer = Color(0xFFE0F2FE);
+  static const Color onTertiary = Color(0xFFFFFFFF);
 
   // Feedback & Status
-  static const Color success = Color(0xFF34D399);
-  static const Color successContainer = Color(0xFF064E3B);
-  static const Color error = Color(0xFFFFB4AB);
-  static const Color errorContainer = Color(0xFF93000A);
+  static const Color success = Color(0xFF16A34A);
+  static const Color successContainer = Color(0xFFDCFCE7);
+  static const Color error = Color(0xFFDC2626);
+  static const Color errorContainer = Color(0xFFFEE2E2);
 
   // Typography & Content
-  static const Color textPrimary = Color(0xFFFFFFFF);
-  static const Color textSecondary = Color(0xFF9CA3AF);
-  static const Color onSurface = Color(0xFFE3E2E6);
+  static const Color textPrimary = Color(0xFF18181B);
+  static const Color textSecondary = Color(0xFF52525B);
+  static const Color onSurface = Color(0xFF18181B);
   static const Color actionLight = Color(0xFFFFFFFF);
 
   // Dividers & Hairlines
-  static const Color borderHairline = Color(0x14FFFFFF); // rgba(255, 255, 255, 0.08)
-  static const Color borderSubtle = Color(0x24FFFFFF);
+  static const Color borderHairline = Color(0xFFE2E8F0);
+  static const Color borderSubtle = Color(0xFFCBD5E1);
 }
