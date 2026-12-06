@@ -24,7 +24,7 @@ class AboutScreen extends StatelessWidget {
             Expanded(
               child: Text(
                 message,
-                style: AppTypography.labelMd.copyWith(color: AppColors.textPrimary),
+                style: AppTypography.labelMd.copyWith(color: AppColors.textOnSurface),
               ),
             ),
           ],
@@ -56,7 +56,7 @@ class AboutScreen extends StatelessWidget {
                       shape: BoxShape.circle,
                       border: Border.all(color: AppColors.borderHairline),
                     ),
-                    child: const Icon(Icons.arrow_back, size: 20, color: AppColors.textPrimary),
+                    child: const Icon(Icons.arrow_back, size: 20, color: AppColors.textOnSurface),
                   ),
                   onPressed: () => Navigator.of(context).pop(),
                 ),
@@ -85,7 +85,7 @@ class AboutScreen extends StatelessWidget {
                         shape: BoxShape.circle,
                         border: Border.all(color: AppColors.borderHairline),
                       ),
-                      child: const Icon(Icons.share, size: 18, color: AppColors.textPrimary),
+                      child: const Icon(Icons.share, size: 18, color: AppColors.textOnSurface),
                     ),
                     onPressed: () {
                       _showToast(context, 'Tautan Dapur Kuliner siap dibagikan!');
@@ -168,7 +168,7 @@ class AboutScreen extends StatelessWidget {
                           const SizedBox(width: 8),
                           Text(
                             'Eksplorasi UMKM Kuliner Lokal',
-                            style: AppTypography.labelSm.copyWith(color: AppColors.textPrimary),
+                            style: AppTypography.labelSm.copyWith(color: AppColors.textOnSurface),
                           ),
                         ],
                       ),

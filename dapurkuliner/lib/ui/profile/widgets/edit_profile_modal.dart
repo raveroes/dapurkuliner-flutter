@@ -109,7 +109,7 @@ class _EditProfileModalState extends State<EditProfileModal> {
               const SizedBox(width: 8),
               Text(
                 'Profil berhasil diperbarui.',
-                style: AppTypography.bodySm.copyWith(color: AppColors.textPrimary),
+                style: AppTypography.bodySm.copyWith(color: AppColors.textOnSurface),
               ),
             ],
           ),

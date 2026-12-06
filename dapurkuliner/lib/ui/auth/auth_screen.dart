@@ -105,7 +105,7 @@ class _AuthScreenState extends State<AuthScreen> {
             const SizedBox(width: 8),
             Text(
               'Membuka eksplorasi kuliner terdekat...',
-              style: AppTypography.labelMd.copyWith(color: AppColors.textPrimary),
+              style: AppTypography.labelMd.copyWith(color: AppColors.textOnSurface),
             ),
           ],
         ),

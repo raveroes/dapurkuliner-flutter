@@ -40,7 +40,7 @@ class AppColors {
   static const Color onSecondaryContainer = Color(0xFF78350F);
 
   // Tertiaries & Badges
-  static const Color tertiary = Color(0xFF0369A1);
+  static const Color tertiary = Color(0xFF15803D);
   static const Color tertiaryContainer = Color(0xFFE0F2FE);
   static const Color onTertiary = Color(0xFFFFFFFF);
 

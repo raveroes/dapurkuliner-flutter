@@ -243,12 +243,12 @@ class _HomeScreenState extends State<HomeScreen> {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(Icons.bolt, size: 14, color: AppColors.secondary),
+                            const Icon(Icons.bolt, size: 14, color: AppColors.textOnSurface),
                             const SizedBox(width: 4),
                             Text(
                               'Siap Antar Hangat',
                               style: AppTypography.labelSm.copyWith(
-                                color: AppColors.textPrimary,
+                                color: AppColors.textOnSurface,
                               ),
                             ),
                           ],

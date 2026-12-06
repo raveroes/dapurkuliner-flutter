@@ -2,83 +2,118 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'app_colors.dart';
 
-/// Typography definitions for PeakPath (IBM Plex Mono + Instrument Serif)
+/// Typography definitions for Dapur Kuliner (Bricolage Grotesque + DM Sans)
 class AppTypography {
   AppTypography._();
 
-  static TextStyle get headlineLg => GoogleFonts.ibmPlexMono(
+  static TextStyle get displayLarge => GoogleFonts.bricolageGrotesque(
+        fontSize: 32,
+        fontWeight: FontWeight.w700,
+        height: 38 / 32,
+        letterSpacing: -0.5,
+        color: AppColors.textPrimary,
+      );
+
+  static TextStyle get headlineLarge => GoogleFonts.bricolageGrotesque(
         fontSize: 28,
-        fontWeight: FontWeight.w600,
+        fontWeight: FontWeight.w700,
         height: 34 / 28,
         letterSpacing: -0.5,
         color: AppColors.textPrimary,
       );
 
-  static TextStyle get headlineLgMobile => GoogleFonts.ibmPlexMono(
+  static TextStyle get headlineMedium => GoogleFonts.bricolageGrotesque(
         fontSize: 22,
-        fontWeight: FontWeight.w600,
+        fontWeight: FontWeight.w700,
         height: 28 / 22,
         letterSpacing: -0.3,
         color: AppColors.textPrimary,
       );
 
-  static TextStyle get headlineMd => GoogleFonts.ibmPlexMono(
+  static TextStyle get headlineSmall => GoogleFonts.bricolageGrotesque(
+        fontSize: 20,
+        fontWeight: FontWeight.w700,
+        height: 26 / 20,
+        letterSpacing: -0.2,
+        color: AppColors.textPrimary,
+      );
+
+  static TextStyle get titleLarge => GoogleFonts.bricolageGrotesque(
         fontSize: 18,
-        fontWeight: FontWeight.w600,
+        fontWeight: FontWeight.w700,
         height: 24 / 18,
         letterSpacing: -0.2,
         color: AppColors.textPrimary,
       );
 
-  static TextStyle get headlineSm => GoogleFonts.ibmPlexMono(
+  static TextStyle get titleMedium => GoogleFonts.bricolageGrotesque(
         fontSize: 15,
-        fontWeight: FontWeight.w600,
+        fontWeight: FontWeight.w700,
         height: 21 / 15,
         color: AppColors.textPrimary,
       );
 
-  static TextStyle get bodyLg => GoogleFonts.instrumentSerif(
-        fontSize: 18,
-        fontWeight: FontWeight.w400,
-        height: 1.5,
-        color: AppColors.textOnSurface,
+  static TextStyle get titleSmall => GoogleFonts.dmSans(
+        fontSize: 14,
+        fontWeight: FontWeight.w600,
+        height: 1.45,
+        color: AppColors.textPrimary,
       );
 
-  static TextStyle get bodyMd => GoogleFonts.instrumentSerif(
+  static TextStyle get bodyLarge => GoogleFonts.dmSans(
         fontSize: 16,
         fontWeight: FontWeight.w400,
-        height: 1.5,
+        height: 1.45,
         color: AppColors.textOnSurface,
       );
 
-  static TextStyle get bodySm => GoogleFonts.ibmPlexMono(
+  static TextStyle get bodyMedium => GoogleFonts.dmSans(
+        fontSize: 14,
+        fontWeight: FontWeight.w400,
+        height: 1.45,
+        color: AppColors.textOnSurface,
+      );
+
+  static TextStyle get bodySmall => GoogleFonts.dmSans(
         fontSize: 12,
-        fontWeight: FontWeight.w500,
-        height: 16 / 12,
+        fontWeight: FontWeight.w400,
+        height: 1.45,
         color: AppColors.textSecondary,
       );
 
-  static TextStyle get labelLg => GoogleFonts.ibmPlexMono(
+  static TextStyle get labelLarge => GoogleFonts.dmSans(
         fontSize: 14,
         fontWeight: FontWeight.w600,
-        height: 20 / 14,
+        height: 1.45,
         letterSpacing: 0.1,
         color: AppColors.textPrimary,
       );
 
-  static TextStyle get labelMd => GoogleFonts.ibmPlexMono(
+  static TextStyle get labelMedium => GoogleFonts.dmSans(
         fontSize: 12,
-        fontWeight: FontWeight.w500,
-        height: 16 / 12,
+        fontWeight: FontWeight.w600,
+        height: 1.45,
         letterSpacing: 0.2,
         color: AppColors.textSecondary,
       );
 
-  static TextStyle get labelSm => GoogleFonts.ibmPlexMono(
+  static TextStyle get labelSmall => GoogleFonts.dmSans(
         fontSize: 11,
         fontWeight: FontWeight.w600,
-        height: 14 / 11,
+        height: 1.45,
         letterSpacing: 0.3,
         color: AppColors.textSecondary,
       );
+
+  // Legacy aliases for existing callers
+  static TextStyle get headlineLg => headlineLarge;
+  static TextStyle get headlineLgMobile => headlineMedium;
+  static TextStyle get headlineMd => titleLarge;
+  static TextStyle get headlineSm => titleMedium;
+  static TextStyle get bodyLg => bodyLarge;
+  static TextStyle get bodyMd => bodyMedium;
+  static TextStyle get bodySm => bodySmall;
+  static TextStyle get labelLg => labelLarge;
+  static TextStyle get labelMd => labelMedium;
+  static TextStyle get labelSm => labelSmall;
 }
