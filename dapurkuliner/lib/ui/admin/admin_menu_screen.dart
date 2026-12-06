@@ -192,7 +192,7 @@ class _AdminMenuScreenState extends State<AdminMenuScreen> {
           children: [
             const Icon(Icons.delete_outline, color: AppColors.error),
             const SizedBox(width: 8),
-            Text('Hapus Mitra', style: AppTypography.headlineSm),
+            Text('Hapus Mitra', style: AppTypography.headlineSm.copyWith(color: AppColors.textOnSurface)),
           ],
         ),
         content: Text(
@@ -240,7 +240,7 @@ class _AdminMenuScreenState extends State<AdminMenuScreen> {
           children: [
             const Icon(Icons.restart_alt, color: AppColors.error),
             const SizedBox(width: 8),
-            Text('Reset ke Data Awal', style: AppTypography.headlineSm),
+            Text('Reset ke Data Awal', style: AppTypography.headlineSm.copyWith(color: AppColors.textOnSurface)),
           ],
         ),
         content: Text(
@@ -294,7 +294,7 @@ class _AdminMenuScreenState extends State<AdminMenuScreen> {
           children: [
             const Icon(Icons.delete_outline, color: AppColors.error),
             const SizedBox(width: 8),
-            Text('Hapus Menu', style: AppTypography.headlineSm),
+            Text('Hapus Menu', style: AppTypography.headlineSm.copyWith(color: AppColors.textOnSurface)),
           ],
         ),
         content: Text(
@@ -365,9 +365,9 @@ class _AdminMenuScreenState extends State<AdminMenuScreen> {
             title: Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
-                color: AppColors.surfaceElevated,
+                color: AppColors.background.withValues(alpha: 0.85),
                 borderRadius: BorderRadius.circular(9999),
-                border: Border.all(color: AppColors.borderHairline),
+                border: Border.all(color: AppColors.border),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min, // Biarkan min agar tidak melar berlebih
@@ -400,21 +400,21 @@ class _AdminMenuScreenState extends State<AdminMenuScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                 margin: const EdgeInsets.only(right: 8),
                 decoration: BoxDecoration(
-                  color: AppColors.surfaceElevated,
+                  color: AppColors.background.withValues(alpha: 0.85),
                   borderRadius: BorderRadius.circular(9999),
                   border: Border.all(
-                    color: AppColors.success.withValues(alpha: 0.35),
+                    color: AppColors.accent.withValues(alpha: 0.45),
                   ),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const LivePulseDot(),
+                    const LivePulseDot(color: AppColors.accent),
                     const SizedBox(width: 6),
                     Text(
                       'Live',
                       style: AppTypography.labelSm.copyWith(
-                        color: AppColors.success,
+                        color: AppColors.accent,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -423,9 +423,12 @@ class _AdminMenuScreenState extends State<AdminMenuScreen> {
               ),
               TextButton.icon(
                 style: TextButton.styleFrom(
-                  backgroundColor: AppColors.surfaceElevated,
+                  backgroundColor: AppColors.background.withValues(alpha: 0.85),
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(9999)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(9999),
+                    side: const BorderSide(color: AppColors.border),
+                  ),
                 ),
                 icon: const Icon(Icons.visibility, size: 16, color: AppColors.textPrimary),
                 label: Text(
@@ -539,16 +542,23 @@ class _AdminMenuScreenState extends State<AdminMenuScreen> {
                         child: Container(
                           height: 48,
                           decoration: BoxDecoration(
-                            color: AppColors.surfaceElevated,
-                            borderRadius: BorderRadius.circular(9999),
-                            border: Border.all(color: AppColors.borderHairline),
+                            color: AppColors.surface,
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: AppColors.borderOnSurface),
                           ),
                           child: TextField(
                             controller: _searchController,
-                            style: AppTypography.bodyMd,
+                            style: AppTypography.bodySm.copyWith(
+                              fontSize: 13,
+                              color: AppColors.textOnSurface,
+                            ),
                             decoration: InputDecoration(
+                              filled: false,
                               hintText: 'Cari menu, resto, ID...',
-                              prefixIcon: const Icon(Icons.search, size: 20, color: AppColors.textSecondary),
+                              hintStyle: AppTypography.bodySm.copyWith(
+                                color: AppColors.textSecondaryOnSurface,
+                              ),
+                              prefixIcon: const Icon(Icons.search, size: 20, color: AppColors.textSecondaryOnSurface),
                               border: InputBorder.none,
                               enabledBorder: InputBorder.none,
                               focusedBorder: InputBorder.none,
@@ -563,9 +573,9 @@ class _AdminMenuScreenState extends State<AdminMenuScreen> {
                         width: 48,
                         height: 48,
                         decoration: BoxDecoration(
-                          color: AppColors.surfaceElevated,
+                          color: AppColors.background.withValues(alpha: 0.85),
                           shape: BoxShape.circle,
-                          border: Border.all(color: AppColors.borderHairline),
+                          border: Border.all(color: AppColors.border),
                         ),
                         child: IconButton(
                           icon: const Icon(Icons.swap_vert, size: 20, color: AppColors.textPrimary),
@@ -754,7 +764,7 @@ class _AdminMenuScreenState extends State<AdminMenuScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text('Sinkronisasi Katalog', style: AppTypography.headlineSm.copyWith(fontSize: 14)),
+                              Text('Sinkronisasi Katalog', style: AppTypography.headlineSm.copyWith(fontSize: 14, color: AppColors.textOnSurface)),
                               const SizedBox(height: 2),
                               Text('Terakhir diperbarui beberapa saat yang lalu',
                                   style: AppTypography.bodySm.copyWith(fontSize: 11)),
@@ -809,13 +819,14 @@ class _AdminMenuScreenState extends State<AdminMenuScreen> {
       child: Container(
         height: 44,
         decoration: BoxDecoration(
-          color:
-              isSelected ? AppColors.primaryContainer : AppColors.surfaceElevated,
+          color: isSelected
+              ? AppColors.primary
+              : AppColors.background.withValues(alpha: 0.85),
           borderRadius: BorderRadius.circular(9999),
           border: Border.all(
             color: isSelected
                 ? Colors.transparent
-                : AppColors.borderHairline,
+                : AppColors.border,
           ),
         ),
         child: Row(
@@ -875,7 +886,10 @@ class _AdminMenuScreenState extends State<AdminMenuScreen> {
               children: [
                 Text(
                   partner.name,
-                  style: AppTypography.headlineSm.copyWith(fontSize: 15),
+                  style: AppTypography.headlineSm.copyWith(
+                    fontSize: 15,
+                    color: AppColors.textOnSurface,
+                  ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -885,7 +899,7 @@ class _AdminMenuScreenState extends State<AdminMenuScreen> {
                       ? 'WA: ${partner.whatsappNumber}'
                       : 'WA: Belum diisi',
                   style: AppTypography.labelSm.copyWith(
-                    color: AppColors.secondary,
+                    color: AppColors.textOnSurface,
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -893,7 +907,10 @@ class _AdminMenuScreenState extends State<AdminMenuScreen> {
                   partner.displayAddress.isNotEmpty
                       ? partner.displayAddress
                       : 'Alamat belum diisi',
-                  style: AppTypography.bodySm.copyWith(fontSize: 12),
+                  style: AppTypography.bodySm.copyWith(
+                    fontSize: 12,
+                    color: AppColors.textSecondaryOnSurface,
+                  ),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -904,7 +921,7 @@ class _AdminMenuScreenState extends State<AdminMenuScreen> {
             icon: const Icon(
               Icons.edit_outlined,
               size: 20,
-              color: AppColors.textPrimary,
+              color: AppColors.textOnSurface,
             ),
             onPressed: () => _openPartnerModal(partner),
           ),
@@ -938,11 +955,19 @@ class _AdminMenuScreenState extends State<AdminMenuScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: AppTypography.labelSm),
+          Text(
+            label,
+            style: AppTypography.labelSm.copyWith(
+              color: AppColors.textSecondaryOnSurface,
+            ),
+          ),
           const SizedBox(height: 4),
           Text(
             value,
-            style: AppTypography.headlineMd.copyWith(fontWeight: FontWeight.bold),
+            style: AppTypography.headlineMd.copyWith(
+              fontWeight: FontWeight.bold,
+              color: AppColors.textOnSurface,
+            ),
           ),
           const SizedBox(height: 4),
           Row(
@@ -975,10 +1000,12 @@ class _AdminMenuScreenState extends State<AdminMenuScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 16),
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: isSelected ? AppColors.primaryContainer : AppColors.surfaceElevated,
+          color: isSelected
+              ? AppColors.primary
+              : AppColors.background.withValues(alpha: 0.85),
           borderRadius: BorderRadius.circular(9999),
           border: Border.all(
-            color: isSelected ? Colors.transparent : AppColors.borderHairline,
+            color: isSelected ? Colors.transparent : AppColors.border,
           ),
         ),
         child: Text(
@@ -1093,18 +1120,24 @@ class _AdminMenuScreenState extends State<AdminMenuScreen> {
                     const SizedBox(height: 6),
                     Text(
                       item.name,
-                      style: AppTypography.headlineSm.copyWith(fontSize: 15),
+                      style: AppTypography.headlineSm.copyWith(
+                        fontSize: 15,
+                        color: AppColors.textOnSurface,
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
                     const SizedBox(height: 2),
                     Row(
                       children: [
-                        const Icon(Icons.storefront, size: 14, color: AppColors.textSecondary),
+                        const Icon(Icons.storefront, size: 14, color: AppColors.textSecondaryOnSurface),
                         const SizedBox(width: 4),
                         Text(
                           'UMKM: ${item.restaurantName}',
-                          style: AppTypography.bodySm.copyWith(fontSize: 12),
+                          style: AppTypography.bodySm.copyWith(
+                            fontSize: 12,
+                            color: AppColors.textSecondaryOnSurface,
+                          ),
                         ),
                       ],
                     ),
@@ -1112,7 +1145,7 @@ class _AdminMenuScreenState extends State<AdminMenuScreen> {
                     Text(
                       item.formattedPrice,
                       style: AppTypography.headlineSm.copyWith(
-                        color: AppColors.primaryContainer,
+                        color: AppColors.textOnSurface,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -1133,14 +1166,17 @@ class _AdminMenuScreenState extends State<AdminMenuScreen> {
                 children: [
                   TextButton.icon(
                     style: TextButton.styleFrom(
-                      backgroundColor: AppColors.surfaceElevated,
+                      backgroundColor: AppColors.primary,
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(9999)),
                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                     ),
-                    icon: const Icon(Icons.edit, size: 16, color: AppColors.primaryContainer),
+                    icon: const Icon(Icons.edit, size: 16, color: AppColors.secondary),
                     label: Text(
                       'Edit',
-                      style: AppTypography.labelMd.copyWith(color: AppColors.textPrimary),
+                      style: AppTypography.labelMd.copyWith(
+                        color: AppColors.secondary,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                     onPressed: () => _openMenuModal(item),
                   ),

@@ -218,7 +218,7 @@ class _EditProfileModalState extends State<EditProfileModal> {
                         Text(
                           'PENGATURAN AKUN',
                           style: AppTypography.labelSm.copyWith(
-                            color: AppColors.primaryContainer,
+                            color: AppColors.textSecondaryOnSurface,
                             letterSpacing: 0.8,
                             fontWeight: FontWeight.bold,
                           ),
@@ -226,12 +226,15 @@ class _EditProfileModalState extends State<EditProfileModal> {
                         const SizedBox(height: 2),
                         Text(
                           'Edit Profil Pengguna',
-                          style: AppTypography.headlineSm.copyWith(fontSize: 18),
+                          style: AppTypography.headlineSm.copyWith(
+                            fontSize: 18,
+                            color: AppColors.textOnSurface,
+                          ),
                         ),
                       ],
                     ),
                     IconButton(
-                      icon: const Icon(Icons.close, color: AppColors.textSecondary),
+                      icon: const Icon(Icons.close, color: AppColors.textSecondaryOnSurface),
                       onPressed: () => Navigator.pop(context),
                     ),
                   ],
@@ -333,13 +336,13 @@ class _EditProfileModalState extends State<EditProfileModal> {
                             const Icon(
                               Icons.photo_library_outlined,
                               size: 14,
-                              color: AppColors.primaryContainer,
+                              color: AppColors.textOnSurface,
                             ),
                             const SizedBox(width: 4),
                             Text(
                               'Pilih dari Galeri',
                               style: AppTypography.labelSm.copyWith(
-                                color: AppColors.primaryContainer,
+                                color: AppColors.textOnSurface,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),

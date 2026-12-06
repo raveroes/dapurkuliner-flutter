@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/custom_image.dart';
-import '../../core/widgets/brand_logo.dart';
+import '../../core/widgets/dapur_kuliner_logo.dart';
 import '../../core/widgets/pill_button.dart';
 import '../../core/widgets/shimmer_skeleton.dart';
 import '../../core/widgets/top_toast.dart';
@@ -192,20 +192,31 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     // Item Name
                     Text(
                       item.name,
-                      style: AppTypography.headlineMd.copyWith(fontSize: 22),
+                      style: AppTypography.headlineMd.copyWith(
+                        fontSize: 22,
+                        color: AppColors.textOnSurface,
+                      ),
                     ),
                     const SizedBox(height: 16),
                     const Divider(),
                     const SizedBox(height: 16),
 
                     // Description
-                    Text('Tentang Menu & Informasi', style: AppTypography.headlineSm),
+                    Text(
+                      'Tentang Menu & Informasi',
+                      style: AppTypography.headlineSm.copyWith(
+                        color: AppColors.textOnSurface,
+                      ),
+                    ),
                     const SizedBox(height: 6),
                     Text(
                       item.description.isNotEmpty
                           ? item.description
                           : 'Hidangan istimewa racikan mitra UMKM pilihan Dapur Kuliner Depok yang diolah higienis dengan resep otentik.',
-                      style: AppTypography.bodyMd.copyWith(color: AppColors.textSecondary, height: 1.5),
+                      style: AppTypography.bodyMd.copyWith(
+                        color: AppColors.textSecondaryOnSurface,
+                        height: 1.5,
+                      ),
                     ),
                     const SizedBox(height: 18),
 
@@ -215,7 +226,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       decoration: BoxDecoration(
                         color: AppColors.surfaceElevated,
                         borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: AppColors.borderHairline),
+                        border: Border.all(color: AppColors.borderOnSurface),
                       ),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -223,12 +234,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text('Harga Satuan', style: AppTypography.labelSm),
+                              Text(
+                                'Harga Satuan',
+                                style: AppTypography.labelSm.copyWith(
+                                  color: AppColors.textSecondaryOnSurface,
+                                ),
+                              ),
                               const SizedBox(height: 2),
                               Text(
                                 item.formattedPrice,
                                 style: AppTypography.headlineSm.copyWith(
-                                  color: AppColors.primaryContainer,
+                                  color: AppColors.textOnSurface,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
@@ -298,19 +314,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }).toList();
 
     return Scaffold(
-      backgroundColor: AppColors.surfaceBase,
+      backgroundColor: Colors.transparent,
       body: CustomScrollView(
         slivers: [
           // Header Bar
           SliverAppBar(
             pinned: true,
-            backgroundColor: AppColors.surfaceBase.withValues(alpha: 0.9),
+            backgroundColor: AppColors.background.withValues(alpha: 0.92),
             elevation: 0,
             toolbarHeight: 64,
             titleSpacing: 20,
             title: Row(
               children: [
-                const BrandLogo(size: 28),
+                const DapurKulinerLogo(size: 34),
                 const SizedBox(width: 8),
                 Text(
                   'DAPUR KULINER',
@@ -334,9 +350,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   width: 36,
                   height: 36,
                   decoration: BoxDecoration(
-                    color: AppColors.surfaceElevated,
+                    color: AppColors.background.withValues(alpha: 0.85),
                     shape: BoxShape.circle,
-                    border: Border.all(color: AppColors.borderHairline),
+                    border: Border.all(color: AppColors.border),
                   ),
                   child: const Icon(Icons.help_outline, size: 18, color: AppColors.textSecondary),
                 ),
@@ -468,6 +484,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                           style: AppTypography.headlineLgMobile.copyWith(
                                             fontSize: 18,
                                             fontWeight: FontWeight.bold,
+                                            color: AppColors.textOnSurface,
                                           ),
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
@@ -478,14 +495,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                         child: Container(
                                           padding: const EdgeInsets.all(5),
                                           decoration: BoxDecoration(
-                                            color: AppColors.surfaceElevated,
+                                            color: AppColors.primary,
                                             shape: BoxShape.circle,
-                                            border: Border.all(color: AppColors.borderHairline),
+                                            border: Border.all(color: AppColors.borderOnSurface),
                                           ),
                                           child: const Icon(
                                             Icons.edit_outlined,
                                             size: 15,
-                                            color: AppColors.primaryContainer,
+                                            color: AppColors.secondary,
                                           ),
                                         ),
                                       ),
@@ -494,7 +511,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                   const SizedBox(height: 2),
                                   Text(
                                     profile.email,
-                                    style: AppTypography.bodySm,
+                                    style: AppTypography.bodySm.copyWith(
+                                      color: AppColors.textSecondaryOnSurface,
+                                    ),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                   ),
@@ -536,21 +555,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                         child: Container(
                                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
                                           decoration: BoxDecoration(
-                                            color: AppColors.primaryContainer.withValues(alpha: 0.15),
+                                            color: AppColors.primary,
                                             borderRadius: BorderRadius.circular(9999),
-                                            border: Border.all(
-                                              color: AppColors.primaryContainer.withValues(alpha: 0.35),
-                                            ),
                                           ),
                                           child: Row(
                                             mainAxisSize: MainAxisSize.min,
                                             children: [
-                                              const Icon(Icons.edit, size: 11, color: AppColors.primaryContainer),
+                                              const Icon(Icons.edit, size: 11, color: AppColors.secondary),
                                               const SizedBox(width: 4),
                                               Text(
                                                 'Edit Profil',
                                                 style: AppTypography.labelSm.copyWith(
-                                                  color: AppColors.primaryContainer,
+                                                  color: AppColors.secondary,
                                                   fontWeight: FontWeight.bold,
                                                   fontSize: 11,
                                                 ),
@@ -684,7 +700,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               children: [
                                 const Icon(Icons.bookmark_border, size: 36, color: AppColors.textSecondary),
                                 const SizedBox(height: 8),
-                                Text('Belum Ada Menu Favorit', style: AppTypography.headlineSm.copyWith(fontSize: 15)),
+                                Text('Belum Ada Menu Favorit', style: AppTypography.headlineSm.copyWith(fontSize: 15, color: AppColors.textOnSurface)),
                                 const SizedBox(height: 4),
                                 Text(
                                   'Aktifkan preferensi kategori di bawah atau simpan menu dari beranda.',
@@ -780,21 +796,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           children: [
                             Row(
                               children: [
-                                const Icon(Icons.restaurant, size: 18, color: AppColors.textSecondary),
+                                const Icon(Icons.restaurant, size: 18, color: AppColors.textSecondaryOnSurface),
                                 const SizedBox(width: 6),
-                                Text('Kategori Kuliner Favorit', style: AppTypography.headlineSm),
+                                Text('Kategori Kuliner Favorit', style: AppTypography.headlineSm.copyWith(color: AppColors.textOnSurface)),
                               ],
                             ),
                             Text(
                               '${profile.favoriteCategories.length} Aktif',
-                              style: AppTypography.labelSm.copyWith(color: AppColors.primaryContainer),
+                              style: AppTypography.labelSm.copyWith(color: AppColors.textOnSurface),
                             ),
                           ],
                         ),
                         const SizedBox(height: 4),
                         Text(
                           'Memilih kategori akan otomatis memfilter feed menu di halaman ini dan Beranda.',
-                          style: AppTypography.bodySm,
+                          style: AppTypography.bodySm.copyWith(color: AppColors.textSecondaryOnSurface),
                         ),
                         const SizedBox(height: 12),
                         Wrap(
@@ -842,8 +858,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                       cat,
                                       style: AppTypography.labelMd.copyWith(
                                         color: isSelected
-                                            ? AppColors.actionLight
-                                            : AppColors.textSecondary,
+                                            ? AppColors.secondary
+                                            : AppColors.textSecondaryOnSurface,
                                         fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
                                       ),
                                     ),
@@ -872,7 +888,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                     child: Column(
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
-                                        Text('Notifikasi Restoran Baru', style: AppTypography.headlineSm),
+                                        Text('Notifikasi Restoran Baru', style: AppTypography.headlineSm.copyWith(color: AppColors.textOnSurface)),
                                         const SizedBox(height: 2),
                                         Text(
                                           'Kabar pembukaan tempat makan autentik di sekitar',
@@ -918,18 +934,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         ListTile(
                           leading: const CircleAvatar(
                             backgroundColor: AppColors.surfaceContainerHigh,
-                            child: Icon(Icons.badge, size: 20, color: AppColors.textSecondary),
+                            child: Icon(Icons.badge, size: 20, color: AppColors.textSecondaryOnSurface),
                           ),
-                          title: Text('Status Peran Akun', style: AppTypography.headlineSm),
+                          title: Text('Status Peran Akun', style: AppTypography.headlineSm.copyWith(color: AppColors.textOnSurface)),
                           subtitle: Text(
                             profile.isGuest
                                 ? 'Mode Tamu (Ketuk untuk masuk akun)'
                                 : (profile.isAdmin
                                     ? 'Administrator UMKM'
                                     : 'Mahasiswa Polimedia'),
-                            style: AppTypography.bodySm,
+                            style: AppTypography.bodySm.copyWith(color: AppColors.textSecondaryOnSurface),
                           ),
-                          trailing: const Icon(Icons.chevron_right, color: AppColors.textSecondary),
+                          trailing: const Icon(Icons.chevron_right, color: AppColors.textSecondaryOnSurface),
                           onTap: () {
                             if (profile.isGuest) {
                               _handleLogout();
@@ -940,11 +956,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         ListTile(
                           leading: const CircleAvatar(
                             backgroundColor: AppColors.surfaceContainerHigh,
-                            child: Icon(Icons.location_on, size: 20, color: AppColors.textSecondary),
+                            child: Icon(Icons.location_on, size: 20, color: AppColors.textSecondaryOnSurface),
                           ),
-                          title: Text('Pengaturan Lokasi GPS & Privasi', style: AppTypography.headlineSm),
-                          subtitle: Text('Akurasi tinggi saat aplikasi digunakan', style: AppTypography.bodySm),
-                          trailing: const Icon(Icons.chevron_right, color: AppColors.textSecondary),
+                          title: Text('Pengaturan Lokasi GPS & Privasi', style: AppTypography.headlineSm.copyWith(color: AppColors.textOnSurface)),
+                          subtitle: Text('Akurasi tinggi saat aplikasi digunakan', style: AppTypography.bodySm.copyWith(color: AppColors.textSecondaryOnSurface)),
+                          trailing: const Icon(Icons.chevron_right, color: AppColors.textSecondaryOnSurface),
                           onTap: () {
                             TopToast.show(
                               context,
@@ -956,11 +972,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         ListTile(
                           leading: const CircleAvatar(
                             backgroundColor: AppColors.surfaceContainerHigh,
-                            child: Icon(Icons.help_center, size: 20, color: AppColors.textSecondary),
+                            child: Icon(Icons.help_center, size: 20, color: AppColors.textSecondaryOnSurface),
                           ),
-                          title: Text('Pusat Bantuan & Tanya Jawab', style: AppTypography.headlineSm),
-                          subtitle: Text('Panduan kurasi, sistem penilaian resto', style: AppTypography.bodySm),
-                          trailing: const Icon(Icons.chevron_right, color: AppColors.textSecondary),
+                          title: Text('Pusat Bantuan & Tanya Jawab', style: AppTypography.headlineSm.copyWith(color: AppColors.textOnSurface)),
+                          subtitle: Text('Panduan kurasi, sistem penilaian resto', style: AppTypography.bodySm.copyWith(color: AppColors.textSecondaryOnSurface)),
+                          trailing: const Icon(Icons.chevron_right, color: AppColors.textSecondaryOnSurface),
                           onTap: () {
                             TopToast.show(
                               context,
@@ -973,15 +989,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           leading: Container(
                             width: 40,
                             height: 40,
-                            decoration: BoxDecoration(
+                            decoration: const BoxDecoration(
                               shape: BoxShape.circle,
-                              color: AppColors.primaryContainer.withValues(alpha: 0.15),
+                              color: AppColors.primary,
                             ),
-                            child: const Icon(Icons.info, size: 20, color: AppColors.primaryContainer),
+                            child: const Icon(Icons.info, size: 20, color: AppColors.secondary),
                           ),
-                          title: Text('Tentang Dapur Kuliner & Visi Misi', style: AppTypography.headlineSm),
-                          subtitle: Text('Informasi UMKM, latar belakang, dan visi misi', style: AppTypography.bodySm),
-                          trailing: const Icon(Icons.chevron_right, color: AppColors.textSecondary),
+                          title: Text('Tentang Dapur Kuliner & Visi Misi', style: AppTypography.headlineSm.copyWith(color: AppColors.textOnSurface)),
+                          subtitle: Text('Informasi UMKM, latar belakang, dan visi misi', style: AppTypography.bodySm.copyWith(color: AppColors.textSecondaryOnSurface)),
+                          trailing: const Icon(Icons.chevron_right, color: AppColors.textSecondaryOnSurface),
                           onTap: () {
                             Navigator.of(context).push(
                               MaterialPageRoute(builder: (_) => const AboutScreen()),
@@ -1017,11 +1033,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text('Paspor Kurator Kuliner', style: AppTypography.labelLg),
+                                    Text(
+                                      'Paspor Kurator Kuliner',
+                                      style: AppTypography.labelLg.copyWith(
+                                        color: AppColors.textOnSurface,
+                                      ),
+                                    ),
                                     const SizedBox(height: 2),
                                     Text(
                                       'Kunjungi 2 restoran baru lagi untuk membuka lencana Omakase Master.',
-                                      style: AppTypography.bodySm,
+                                      style: AppTypography.bodySm.copyWith(
+                                        color: AppColors.textSecondaryOnSurface,
+                                      ),
                                     ),
                                   ],
                                 ),
@@ -1090,13 +1113,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
           curve: Curves.easeOutCubic,
           builder: (context, animatedValue, _) => Text(
             '$animatedValue',
-            style: AppTypography.headlineMd.copyWith(fontWeight: FontWeight.bold),
+            style: AppTypography.headlineMd.copyWith(
+              fontWeight: FontWeight.bold,
+              color: AppColors.textOnSurface,
+            ),
           ),
         ),
         const SizedBox(height: 4),
         Text(
           label,
-          style: AppTypography.labelSm.copyWith(fontSize: 11),
+          style: AppTypography.labelSm.copyWith(
+            fontSize: 11,
+            color: AppColors.textSecondaryOnSurface,
+          ),
           textAlign: TextAlign.center,
         ),
       ],
@@ -1165,7 +1194,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         item.code,
                         style: AppTypography.labelSm.copyWith(
                           fontSize: 10,
-                          color: AppColors.textSecondary,
+                          color: AppColors.textSecondaryOnSurface,
                         ),
                       ),
                     ],
@@ -1173,19 +1202,25 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   const SizedBox(height: 6),
                   Text(
                     item.name,
-                    style: AppTypography.headlineSm.copyWith(fontSize: 14),
+                    style: AppTypography.headlineSm.copyWith(
+                      fontSize: 14,
+                      color: AppColors.textOnSurface,
+                    ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(height: 2),
                   Row(
                     children: [
-                      const Icon(Icons.storefront, size: 12, color: AppColors.textSecondary),
+                      const Icon(Icons.storefront, size: 12, color: AppColors.textSecondaryOnSurface),
                       const SizedBox(width: 4),
                       Expanded(
                         child: Text(
                           item.restaurantName,
-                          style: AppTypography.bodySm.copyWith(fontSize: 11),
+                          style: AppTypography.bodySm.copyWith(
+                            fontSize: 11,
+                            color: AppColors.textSecondaryOnSurface,
+                          ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -1196,7 +1231,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   Text(
                     item.formattedPrice,
                     style: AppTypography.labelMd.copyWith(
-                      color: AppColors.primaryContainer,
+                      color: AppColors.textOnSurface,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -1212,14 +1247,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 height: 34,
                 decoration: BoxDecoration(
                   color: isFavorite
-                      ? AppColors.primaryContainer.withValues(alpha: 0.2)
+                      ? AppColors.primary
                       : AppColors.surfaceElevated,
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
                   isFavorite ? Icons.bookmark : Icons.bookmark_outline,
                   size: 18,
-                  color: isFavorite ? AppColors.primaryContainer : AppColors.textSecondary,
+                  color: isFavorite ? AppColors.secondary : AppColors.textSecondaryOnSurface,
                 ),
               ),
             ),

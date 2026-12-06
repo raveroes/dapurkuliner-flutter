@@ -51,11 +51,11 @@ class _ShimmerSkeletonState extends State<ShimmerSkeleton>
               begin: Alignment(slide - 1.0, -0.3),
               end: Alignment(slide + 1.0, 0.3),
               colors: const [
-                Color(0xFFE2E8F0),
-                Color(0xFFF1F5F9),
-                Color(0xFFF8FAFC),
-                Color(0xFFF1F5F9),
-                Color(0xFFE2E8F0),
+                Color(0xFFE5DEC9),
+                Color(0xFFEDE5CE),
+                Color(0xFFF6F0DD),
+                Color(0xFFEDE5CE),
+                Color(0xFFE5DEC9),
               ],
               stops: const [0.0, 0.3, 0.5, 0.7, 1.0],
             ),
@@ -74,9 +74,9 @@ class MenuCardSkeleton extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppColors.surfaceContainer,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.borderHairline),
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.borderOnSurface),
       ),
       child: const Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -127,9 +127,9 @@ class CategorySkeleton extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.surfaceContainer,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.borderHairline),
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.borderOnSurface),
       ),
       child: const Column(
         crossAxisAlignment: CrossAxisAlignment.start,

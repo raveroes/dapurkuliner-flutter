@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
-import '../../core/widgets/brand_logo.dart';
+import '../../core/widgets/dapur_kuliner_logo.dart';
+import '../../core/widgets/peakpath_atmosphere.dart';
 import '../../core/widgets/pill_button.dart';
 import '../../data/repositories/auth_repository.dart';
 import '../../data/repositories/user_repository.dart';
@@ -136,25 +137,13 @@ class _AuthScreenState extends State<AuthScreen> {
       });
     }
 
-    return Scaffold(
-      backgroundColor: AppColors.surfaceBase,
-      body: SafeArea(
-        child: Stack(
-          children: [
-            // Top ambient glow
-            Positioned(
-              top: -80,
-              left: MediaQuery.of(context).size.width / 2 - 120,
-              child: Container(
-                width: 240,
-                height: 240,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: AppColors.primaryContainer.withValues(alpha: 0.12),
-                ),
-              ),
-            ),
-            SingleChildScrollView(
+    return Stack(
+      children: [
+        const Positioned.fill(child: PeakPathAtmosphereBackground()),
+        Scaffold(
+          backgroundColor: Colors.transparent,
+          body: SafeArea(
+            child: SingleChildScrollView(
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.center,
@@ -162,7 +151,7 @@ class _AuthScreenState extends State<AuthScreen> {
                   const SizedBox(height: 12),
 
                   // Brand Logo & Header
-                  const BrandLogo(size: 80, showGlow: true),
+                  const DapurKulinerLogo(size: 84, showGlow: true),
                   const SizedBox(height: 16),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -238,8 +227,8 @@ class _AuthScreenState extends State<AuthScreen> {
                                         'Masuk',
                                         style: AppTypography.labelLg.copyWith(
                                           color: !_isRegister
-                                              ? AppColors.actionLight
-                                              : AppColors.textSecondary,
+                                              ? AppColors.secondary
+                                              : AppColors.textSecondaryOnSurface,
                                         ),
                                       ),
                                     ),
@@ -254,8 +243,8 @@ class _AuthScreenState extends State<AuthScreen> {
                                         'Daftar',
                                         style: AppTypography.labelLg.copyWith(
                                           color: _isRegister
-                                              ? AppColors.actionLight
-                                              : AppColors.textSecondary,
+                                              ? AppColors.secondary
+                                              : AppColors.textSecondaryOnSurface,
                                         ),
                                       ),
                                     ),
@@ -274,9 +263,9 @@ class _AuthScreenState extends State<AuthScreen> {
                   Container(
                     padding: const EdgeInsets.all(20),
                     decoration: BoxDecoration(
-                      color: AppColors.surfaceContainer,
-                      borderRadius: BorderRadius.circular(24),
-                      border: Border.all(color: AppColors.borderHairline),
+                      color: AppColors.surface,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: AppColors.borderOnSurface),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -291,15 +280,23 @@ class _AuthScreenState extends State<AuthScreen> {
                           secondChild: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text('Nama Lengkap', style: AppTypography.labelMd),
+                              Text(
+                                'Nama Lengkap',
+                                style: AppTypography.labelMd.copyWith(
+                                  color: AppColors.textSecondaryOnSurface,
+                                ),
+                              ),
                               const SizedBox(height: 6),
                               TextField(
                                 controller: _nameController,
-                                style: AppTypography.bodyMd,
+                                style: AppTypography.bodyMd.copyWith(
+                                  color: AppColors.textOnSurface,
+                                ),
                                 decoration: const InputDecoration(
                                   hintText: 'Ketik nama lengkap Anda',
                                   prefixIcon: Icon(Icons.person_outline,
-                                      color: AppColors.textSecondary, size: 20),
+                                      color: AppColors.textSecondaryOnSurface,
+                                      size: 20),
                                 ),
                               ),
                               const SizedBox(height: 14),
@@ -308,16 +305,24 @@ class _AuthScreenState extends State<AuthScreen> {
                         ),
 
                         // Email
-                        Text('Email', style: AppTypography.labelMd),
+                        Text(
+                          'Email',
+                          style: AppTypography.labelMd.copyWith(
+                            color: AppColors.textSecondaryOnSurface,
+                          ),
+                        ),
                         const SizedBox(height: 6),
                         TextField(
                           controller: _identifierController,
                           keyboardType: TextInputType.emailAddress,
-                          style: AppTypography.bodyMd,
+                          style: AppTypography.bodyMd.copyWith(
+                            color: AppColors.textOnSurface,
+                          ),
                           decoration: const InputDecoration(
                             hintText: 'nama@email.com',
                             prefixIcon: Icon(Icons.mail_outline,
-                                color: AppColors.textSecondary, size: 20),
+                                color: AppColors.textSecondaryOnSurface,
+                                size: 20),
                           ),
                         ),
                         const SizedBox(height: 14),
@@ -326,7 +331,12 @@ class _AuthScreenState extends State<AuthScreen> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text('Kata Sandi', style: AppTypography.labelMd),
+                            Text(
+                              'Kata Sandi',
+                              style: AppTypography.labelMd.copyWith(
+                                color: AppColors.textSecondaryOnSurface,
+                              ),
+                            ),
                             if (!_isRegister)
                               GestureDetector(
                                 onTap: () {
@@ -343,7 +353,8 @@ class _AuthScreenState extends State<AuthScreen> {
                                 child: Text(
                                   'Lupa Kata Sandi?',
                                   style: AppTypography.labelSm.copyWith(
-                                    color: AppColors.primary,
+                                    color: AppColors.textOnSurface,
+                                    decoration: TextDecoration.underline,
                                   ),
                                 ),
                               ),
@@ -353,17 +364,20 @@ class _AuthScreenState extends State<AuthScreen> {
                         TextField(
                           controller: _passwordController,
                           obscureText: _obscurePassword,
-                          style: AppTypography.bodyMd,
+                          style: AppTypography.bodyMd.copyWith(
+                            color: AppColors.textOnSurface,
+                          ),
                           decoration: InputDecoration(
                             hintText: 'Minimal 6 karakter',
                             prefixIcon: const Icon(Icons.lock_outline,
-                                color: AppColors.textSecondary, size: 20),
+                                color: AppColors.textSecondaryOnSurface,
+                                size: 20),
                             suffixIcon: IconButton(
                               icon: Icon(
                                 _obscurePassword
                                     ? Icons.visibility_outlined
                                     : Icons.visibility_off_outlined,
-                                color: AppColors.textSecondary,
+                                color: AppColors.textSecondaryOnSurface,
                                 size: 20,
                               ),
                               onPressed: () {
@@ -394,9 +408,9 @@ class _AuthScreenState extends State<AuthScreen> {
                   Container(
                     padding: const EdgeInsets.all(20),
                     decoration: BoxDecoration(
-                      color: AppColors.surfaceContainer.withValues(alpha: 0.9),
-                      borderRadius: BorderRadius.circular(24),
-                      border: Border.all(color: AppColors.borderHairline),
+                      color: AppColors.surface,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: AppColors.borderOnSurface),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -425,13 +439,18 @@ class _AuthScreenState extends State<AuthScreen> {
                                 children: [
                                   Row(
                                     children: [
-                                      Text('Mode Tamu', style: AppTypography.headlineSm),
+                                      Text(
+                                        'Mode Tamu',
+                                        style: AppTypography.headlineSm.copyWith(
+                                          color: AppColors.textOnSurface,
+                                        ),
+                                      ),
                                       const SizedBox(width: 8),
                                       Container(
                                         padding: const EdgeInsets.symmetric(
                                             horizontal: 8, vertical: 2),
                                         decoration: BoxDecoration(
-                                          color: AppColors.secondary.withValues(alpha: 0.15),
+                                          color: AppColors.primary,
                                           borderRadius: BorderRadius.circular(9999),
                                         ),
                                         child: Text(
@@ -447,7 +466,7 @@ class _AuthScreenState extends State<AuthScreen> {
                                   Text(
                                     'Cari dan jelajahi daftar menu, harga, serta kontak UMKM Dapur Kuliner di sekitarmu tanpa perlu mendaftar sekarang.',
                                     style: AppTypography.bodySm.copyWith(
-                                      color: AppColors.textSecondary,
+                                      color: AppColors.textSecondaryOnSurface,
                                       height: 1.4,
                                     ),
                                   ),
@@ -482,9 +501,9 @@ class _AuthScreenState extends State<AuthScreen> {
                 ],
               ),
             ),
-          ],
+          ),
         ),
-      ),
+      ],
     );
   }
 }

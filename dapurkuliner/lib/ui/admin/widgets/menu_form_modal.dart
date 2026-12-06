@@ -189,19 +189,22 @@ class _MenuFormModalState extends State<MenuFormModal> {
                       Text(
                         'FORMULIR ADMIN',
                         style: AppTypography.labelSm.copyWith(
-                          color: AppColors.primaryContainer,
+                          color: AppColors.textSecondaryOnSurface,
                           letterSpacing: 0.8,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
                       Text(
                         isEditing ? 'Edit Menu Kuliner' : 'Tambah Menu Kuliner Baru',
-                        style: AppTypography.headlineSm.copyWith(fontSize: 18),
+                        style: AppTypography.headlineSm.copyWith(
+                          fontSize: 18,
+                          color: AppColors.textOnSurface,
+                        ),
                       ),
                     ],
                   ),
                   IconButton(
-                    icon: const Icon(Icons.close, color: AppColors.textSecondary),
+                    icon: const Icon(Icons.close, color: AppColors.textSecondaryOnSurface),
                     onPressed: () => Navigator.pop(context),
                   ),
                 ],

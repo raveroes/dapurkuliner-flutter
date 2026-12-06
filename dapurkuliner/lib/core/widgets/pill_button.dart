@@ -51,8 +51,8 @@ class PillButton extends StatelessWidget {
         break;
       case PillButtonVariant.secondary:
         bgColor = AppColors.surfaceElevated;
-        fgColor = AppColors.textPrimary;
-        borderSide = const BorderSide(color: AppColors.borderHairline, width: 1);
+        fgColor = AppColors.textOnSurface;
+        borderSide = const BorderSide(color: AppColors.borderOnSurface, width: 1);
         break;
       case PillButtonVariant.outline:
         bgColor = Colors.transparent;

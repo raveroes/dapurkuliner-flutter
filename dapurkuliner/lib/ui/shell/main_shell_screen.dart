@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
+import '../../core/widgets/peakpath_atmosphere.dart';
 import '../../data/repositories/user_repository.dart';
 import '../home/home_screen.dart';
 import '../categories/categories_screen.dart';
@@ -32,8 +33,11 @@ class _MainShellScreenState extends State<MainShellScreen> {
       const ProfileScreen(),
     ];
 
-    return Scaffold(
-      backgroundColor: AppColors.surfaceBase,
+    return Stack(
+      children: [
+        const Positioned.fill(child: PeakPathAtmosphereBackground()),
+        Scaffold(
+          backgroundColor: Colors.transparent,
       body: AnimatedSwitcher(
         duration: const Duration(milliseconds: 260),
         switchInCurve: Curves.easeOutCubic,
@@ -69,18 +73,18 @@ class _MainShellScreenState extends State<MainShellScreen> {
               padding: const EdgeInsets.only(bottom: 70),
               child: FloatingActionButton.extended(
                 heroTag: 'admin_portal_fab',
-                backgroundColor: AppColors.surfaceElevated,
-                foregroundColor: AppColors.primaryContainer,
+                backgroundColor: AppColors.primary,
+                foregroundColor: AppColors.secondary,
                 elevation: 6,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(9999),
-                  side: const BorderSide(color: AppColors.borderHairline),
+                  side: const BorderSide(color: AppColors.border),
                 ),
                 icon: const Icon(Icons.admin_panel_settings, size: 20),
                 label: Text(
                   'Admin CRUD',
                   style: AppTypography.labelSm.copyWith(
-                    color: AppColors.textPrimary,
+                    color: AppColors.secondary,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -94,13 +98,13 @@ class _MainShellScreenState extends State<MainShellScreen> {
           : null,
       bottomNavigationBar: Container(
         decoration: const BoxDecoration(
-          color: AppColors.surfaceContainer,
+          color: AppColors.background,
           border: Border(
-            top: BorderSide(color: AppColors.borderHairline, width: 1),
+            top: BorderSide(color: AppColors.border, width: 1),
           ),
           boxShadow: [
             BoxShadow(
-              color: Color(0x14000000),
+              color: Color(0x40000000),
               blurRadius: 16,
               offset: Offset(0, -4),
             ),
@@ -133,6 +137,8 @@ class _MainShellScreenState extends State<MainShellScreen> {
           ),
         ),
       ),
+        ),
+      ],
     );
   }
 

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
-import '../../core/widgets/brand_logo.dart';
 import '../../core/widgets/custom_image.dart';
+import '../../core/widgets/dapur_kuliner_logo.dart';
 import '../../core/widgets/pill_button.dart';
 
 class AboutScreen extends StatelessWidget {
@@ -115,7 +115,7 @@ class AboutScreen extends StatelessWidget {
                             color: AppColors.primaryContainer.withValues(alpha: 0.15),
                           ),
                         ),
-                        const BrandLogo(size: 96, showGlow: true),
+                        const DapurKulinerLogo(size: 92, showGlow: true),
                       ],
                     ),
                     const SizedBox(height: 16),
@@ -229,15 +229,23 @@ class AboutScreen extends StatelessWidget {
                               children: [
                                 Row(
                                   children: [
-                                    const Icon(Icons.info_outline, color: AppColors.primary, size: 20),
+                                    const Icon(Icons.info_outline, color: AppColors.textOnSurface, size: 20),
                                     const SizedBox(width: 8),
-                                    Text('Latar Belakang', style: AppTypography.headlineSm),
+                                    Text(
+                                      'Latar Belakang',
+                                      style: AppTypography.headlineSm.copyWith(
+                                        color: AppColors.textOnSurface,
+                                      ),
+                                    ),
                                   ],
                                 ),
                                 const SizedBox(height: 8),
                                 Text(
                                   'Website ini kami buat bertujuan untuk mempermudah masyarakat mengenal berbagai UMKM makanan lokal yang ada di Indonesia. Melalui website ini, pengunjung dapat mengetahui informasi seputar produk kuliner yang dijual oleh pelaku UMKM. Tujuannya agar usaha kecil di bidang makanan dapat lebih dikenal luas dan mendapat dukungan dari masyarakat melalui promosi digital yang sederhana namun efektif.',
-                                  style: AppTypography.bodyMd.copyWith(color: AppColors.textSecondary, height: 1.5),
+                                  style: AppTypography.bodyMd.copyWith(
+                                    color: AppColors.textSecondaryOnSurface,
+                                    height: 1.5,
+                                  ),
                                 ),
                               ],
                             ),
@@ -290,11 +298,19 @@ class AboutScreen extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text('Pemberdayaan UMKM Kuliner', style: AppTypography.headlineSm),
+                                Text(
+                                  'Pemberdayaan UMKM Kuliner',
+                                  style: AppTypography.headlineSm.copyWith(
+                                    color: AppColors.textOnSurface,
+                                  ),
+                                ),
                                 const SizedBox(height: 4),
                                 Text(
                                   'Tujuan kami membuat Website informasi ini yaitu untuk membantu pelaku UMKM memperluas promosi secara digital dan memudahkan masyarakat menemukan kuliner khas daerah.',
-                                  style: AppTypography.bodyMd.copyWith(color: AppColors.textSecondary, height: 1.4),
+                                  style: AppTypography.bodyMd.copyWith(
+                                    color: AppColors.textSecondaryOnSurface,
+                                    height: 1.4,
+                                  ),
                                 ),
                               ],
                             ),
@@ -329,25 +345,32 @@ class AboutScreen extends StatelessWidget {
                                 height: 8,
                                 decoration: const BoxDecoration(
                                   shape: BoxShape.circle,
-                                  color: AppColors.primaryContainer,
+                                  color: Color(0xFF15803D),
                                 ),
                               ),
                               const SizedBox(width: 6),
                               Text(
                                 'EKSPLORASI BERSAMA',
                                 style: AppTypography.labelSm.copyWith(
-                                  color: AppColors.primary,
+                                  color: AppColors.textOnSurface,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
                             ],
                           ),
                           const SizedBox(height: 8),
-                          Text('Punya Rekomendasi UMKM Kuliner?', style: AppTypography.headlineSm),
+                          Text(
+                            'Punya Rekomendasi UMKM Kuliner?',
+                            style: AppTypography.headlineSm.copyWith(
+                              color: AppColors.textOnSurface,
+                            ),
+                          ),
                           const SizedBox(height: 4),
                           Text(
                             'Bantu kurator kami memperluas ragam kuliner lokal dengan merekomendasikan hidden gem di kotamu.',
-                            style: AppTypography.bodySm,
+                            style: AppTypography.bodySm.copyWith(
+                              color: AppColors.textSecondaryOnSurface,
+                            ),
                           ),
                           const SizedBox(height: 16),
                           PillButton(
@@ -405,11 +428,16 @@ class AboutScreen extends StatelessWidget {
                                     children: [
                                       Text(
                                         'Project Akademik',
-                                        style: AppTypography.labelSm.copyWith(color: AppColors.secondary),
+                                        style: AppTypography.labelSm.copyWith(
+                                          color: AppColors.textOnSurface,
+                                          fontWeight: FontWeight.bold,
+                                        ),
                                       ),
                                       Text(
                                         'Website & aplikasi ini dikembangkan sebagai bagian dari project tugas kuliah.',
-                                        style: AppTypography.bodySm.copyWith(color: AppColors.textPrimary),
+                                        style: AppTypography.bodySm.copyWith(
+                                          color: AppColors.textSecondaryOnSurface,
+                                        ),
                                       ),
                                     ],
                                   ),
@@ -453,11 +481,14 @@ class AboutScreen extends StatelessWidget {
             children: [
               Text(
                 value,
-                style: AppTypography.headlineMd.copyWith(fontWeight: FontWeight.bold),
+                style: AppTypography.headlineMd.copyWith(
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.textOnSurface,
+                ),
               ),
               if (icon != null) ...[
                 const SizedBox(width: 4),
-                Icon(icon, size: 16, color: AppColors.secondary),
+                Icon(icon, size: 16, color: const Color(0xFF15803D)),
               ],
             ],
           ),
@@ -465,7 +496,10 @@ class AboutScreen extends StatelessWidget {
           Text(
             label,
             textAlign: TextAlign.center,
-            style: AppTypography.bodySm.copyWith(fontSize: 11),
+            style: AppTypography.bodySm.copyWith(
+              fontSize: 11,
+              color: AppColors.textSecondaryOnSurface,
+            ),
           ),
         ],
       ),

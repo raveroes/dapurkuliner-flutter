@@ -4,8 +4,8 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/custom_image.dart';
+import '../../core/widgets/dapur_kuliner_logo.dart';
 import '../../core/widgets/interactive_scale.dart';
-import '../../core/widgets/brand_logo.dart';
 import '../../core/widgets/shimmer_skeleton.dart';
 import '../../data/models/menu_item.dart';
 import '../../data/repositories/menu_repository.dart';
@@ -96,10 +96,10 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
     }).toList();
 
     return Scaffold(
-      backgroundColor: AppColors.surfaceBase,
+      backgroundColor: Colors.transparent,
       body: RefreshIndicator(
-        color: AppColors.primaryContainer,
-        backgroundColor: AppColors.surfaceElevated,
+        color: AppColors.secondary,
+        backgroundColor: AppColors.primary,
         onRefresh: () async {
           final reviewRepo = context.read<ReviewRepository>();
           await Future.wait([
@@ -113,21 +113,21 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
           // Fixed Header
           SliverAppBar(
             pinned: true,
-            backgroundColor: AppColors.surfaceBase.withValues(alpha: 0.9),
+            backgroundColor: AppColors.background.withValues(alpha: 0.92),
             elevation: 0,
             toolbarHeight: 64,
             titleSpacing: 20,
             title: Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
-                color: AppColors.surfaceElevated,
+                color: AppColors.background.withValues(alpha: 0.85),
                 borderRadius: BorderRadius.circular(9999),
-                border: Border.all(color: AppColors.borderHairline),
+                border: Border.all(color: AppColors.border),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const BrandLogo(size: 26),
+                  const DapurKulinerLogo(size: 34),
                   const SizedBox(width: 8),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -205,23 +205,26 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                   Container(
                     height: 48,
                     decoration: BoxDecoration(
-                      color: AppColors.surfaceElevated,
-                      borderRadius: BorderRadius.circular(9999),
-                      border: Border.all(color: AppColors.borderHairline),
+                      color: AppColors.surface,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: AppColors.borderOnSurface),
                     ),
                     child: Row(
                       children: [
                         const Padding(
                           padding: EdgeInsets.only(left: 16, right: 10),
-                          child: Icon(Icons.search, color: AppColors.textSecondary, size: 20),
+                          child: Icon(Icons.search, color: AppColors.textSecondaryOnSurface, size: 20),
                         ),
                         Expanded(
                           child: TextField(
                             controller: _searchController,
-                            style: AppTypography.bodyMd,
+                            style: AppTypography.bodySm.copyWith(
+                              fontSize: 13,
+                              color: AppColors.textOnSurface,
+                            ),
                             decoration: InputDecoration(
                               hintText: 'Cari makanan berat, jajanan, minuman, frozen...',
-                              hintStyle: AppTypography.bodyMd.copyWith(color: AppColors.textSecondary),
+                              hintStyle: AppTypography.bodySm.copyWith(color: AppColors.textSecondaryOnSurface),
                               border: InputBorder.none,
                               enabledBorder: InputBorder.none,
                               focusedBorder: InputBorder.none,
@@ -420,9 +423,9 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                             width: double.infinity,
                             padding: const EdgeInsets.symmetric(vertical: 36, horizontal: 20),
                             decoration: BoxDecoration(
-                              color: AppColors.surfaceContainer,
-                              borderRadius: BorderRadius.circular(20),
-                              border: Border.all(color: AppColors.borderHairline),
+                              color: AppColors.surface,
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(color: AppColors.borderOnSurface),
                             ),
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
@@ -433,24 +436,30 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                                   decoration: BoxDecoration(
                                     color: AppColors.surfaceElevated,
                                     shape: BoxShape.circle,
-                                    border: Border.all(color: AppColors.borderHairline),
+                                    border: Border.all(color: AppColors.borderOnSurface),
                                   ),
                                   child: const Icon(
                                     Icons.search_off,
                                     size: 26,
-                                    color: AppColors.textSecondary,
+                                    color: AppColors.textSecondaryOnSurface,
                                   ),
                                 ),
                                 const SizedBox(height: 14),
                                 Text(
                                   'Tidak ada menu yang sesuai',
-                                  style: AppTypography.headlineSm.copyWith(fontSize: 16),
+                                  style: AppTypography.headlineSm.copyWith(
+                                    fontSize: 16,
+                                    color: AppColors.textOnSurface,
+                                  ),
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
                                   'Coba ubah kata kunci pencarian atau pilih kategori lain.',
                                   textAlign: TextAlign.center,
-                                  style: AppTypography.bodySm.copyWith(fontSize: 12),
+                                  style: AppTypography.bodySm.copyWith(
+                                    fontSize: 12,
+                                    color: AppColors.textSecondaryOnSurface,
+                                  ),
                                 ),
                                 const SizedBox(height: 14),
                                 ElevatedButton(
@@ -514,10 +523,12 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.symmetric(horizontal: 16),
         decoration: BoxDecoration(
-          color: isSelected ? AppColors.primaryContainer : AppColors.surfaceElevated,
+          color: isSelected
+              ? AppColors.primary
+              : AppColors.background.withValues(alpha: 0.85),
           borderRadius: BorderRadius.circular(9999),
           border: Border.all(
-            color: isSelected ? Colors.transparent : AppColors.borderHairline,
+            color: isSelected ? Colors.transparent : AppColors.border,
           ),
           boxShadow: isSelected
               ? [
@@ -630,7 +641,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
             Text(
               title,
               style: AppTypography.headlineSm.copyWith(
-                color: isFiltered ? AppColors.primaryContainer : AppColors.textPrimary,
+                color: AppColors.textOnSurface,
               ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -638,7 +649,10 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
             const SizedBox(height: 2),
             Text(
               featuredItem,
-              style: AppTypography.bodySm.copyWith(fontSize: 11),
+              style: AppTypography.bodySm.copyWith(
+                fontSize: 11,
+                color: AppColors.textSecondaryOnSurface,
+              ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
@@ -648,7 +662,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
             Container(
               padding: const EdgeInsets.only(top: 8),
               decoration: const BoxDecoration(
-                border: Border(top: BorderSide(color: AppColors.borderHairline)),
+                border: Border(top: BorderSide(color: AppColors.borderOnSurface)),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -656,11 +670,17 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('MULAI', style: AppTypography.labelSm.copyWith(fontSize: 9)),
+                      Text(
+                        'MULAI',
+                        style: AppTypography.labelSm.copyWith(
+                          fontSize: 9,
+                          color: AppColors.textSecondaryOnSurface,
+                        ),
+                      ),
                       Text(
                         startingPrice,
                         style: AppTypography.labelMd.copyWith(
-                          color: AppColors.primaryContainer,
+                          color: AppColors.textOnSurface,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -669,14 +689,14 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                   Container(
                     width: 34,
                     height: 34,
-                    decoration: BoxDecoration(
-                      color: isFiltered ? AppColors.primaryContainer : AppColors.actionLight,
+                    decoration: const BoxDecoration(
+                      color: AppColors.primary,
                       shape: BoxShape.circle,
                     ),
-                    child: Center(
+                    child: const Center(
                       child: Icon(
                         Icons.arrow_forward,
-                        color: isFiltered ? AppColors.actionLight : AppColors.surfaceBase,
+                        color: AppColors.secondary,
                         size: 16,
                       ),
                     ),
@@ -767,13 +787,14 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                             decoration: BoxDecoration(
-                              color: AppColors.primaryContainer.withValues(alpha: 0.18),
+                              color: AppColors.surfaceElevated,
                               borderRadius: BorderRadius.circular(9999),
+                              border: Border.all(color: AppColors.borderOnSurface),
                             ),
                             child: Text(
                               item.category,
                               style: AppTypography.labelSm.copyWith(
-                                color: AppColors.primaryContainer,
+                                color: AppColors.textOnSurface,
                                 fontSize: 10,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -826,13 +847,13 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                                   height: 30,
                                   decoration: BoxDecoration(
                                     color: isSaved
-                                        ? AppColors.primaryContainer.withValues(alpha: 0.2)
+                                        ? AppColors.primary
                                         : AppColors.surfaceElevated,
                                     shape: BoxShape.circle,
                                     border: Border.all(
                                       color: isSaved
-                                          ? AppColors.primaryContainer
-                                          : AppColors.borderHairline,
+                                          ? AppColors.secondary
+                                          : AppColors.borderOnSurface,
                                     ),
                                   ),
                                   child: AnimatedSwitcher(
@@ -849,8 +870,8 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                                       key: ValueKey<bool>(isSaved),
                                       size: 16,
                                       color: isSaved
-                                          ? AppColors.primaryContainer
-                                          : AppColors.textSecondary,
+                                          ? AppColors.secondary
+                                          : AppColors.textSecondaryOnSurface,
                                     ),
                                   ),
                                 ),
@@ -862,19 +883,25 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                       const SizedBox(height: 6),
                       Text(
                         item.name,
-                        style: AppTypography.headlineSm.copyWith(fontSize: 15),
+                        style: AppTypography.headlineSm.copyWith(
+                          fontSize: 15,
+                          color: AppColors.textOnSurface,
+                        ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
                       const SizedBox(height: 3),
                       Row(
                         children: [
-                          const Icon(Icons.storefront, size: 14, color: AppColors.textSecondary),
+                          const Icon(Icons.storefront, size: 14, color: AppColors.textSecondaryOnSurface),
                           const SizedBox(width: 4),
                           Expanded(
                             child: Text(
                               item.restaurantName,
-                              style: AppTypography.bodySm.copyWith(fontSize: 12),
+                              style: AppTypography.bodySm.copyWith(
+                                fontSize: 12,
+                                color: AppColors.textSecondaryOnSurface,
+                              ),
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
@@ -888,7 +915,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                             child: Text(
                               item.formattedPrice,
                               style: AppTypography.headlineSm.copyWith(
-                                color: AppColors.primaryContainer,
+                                color: AppColors.textOnSurface,
                                 fontWeight: FontWeight.bold,
                                 fontSize: 15,
                               ),

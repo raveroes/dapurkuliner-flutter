@@ -90,13 +90,13 @@ class _RandomMenuWheelModalState extends State<RandomMenuWheelModal> {
             children: [
               Container(
                 padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: AppColors.primaryContainer.withValues(alpha: 0.16),
+                decoration: const BoxDecoration(
+                  color: AppColors.primary,
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(
                   Icons.casino_outlined,
-                  color: AppColors.primaryContainer,
+                  color: AppColors.secondary,
                   size: 20,
                 ),
               ),
@@ -107,11 +107,16 @@ class _RandomMenuWheelModalState extends State<RandomMenuWheelModal> {
                   children: [
                     Text(
                       'Bingung Mau Makan Apa?',
-                      style: AppTypography.headlineSm,
+                      style: AppTypography.headlineSm.copyWith(
+                        color: AppColors.textOnSurface,
+                      ),
                     ),
                     Text(
                       'Putar roda untuk pilih menu acak hari ini.',
-                      style: AppTypography.bodySm.copyWith(fontSize: 12),
+                      style: AppTypography.bodySm.copyWith(
+                        fontSize: 12,
+                        color: AppColors.textSecondaryOnSurface,
+                      ),
                     ),
                   ],
                 ),
@@ -175,8 +180,8 @@ class _RandomMenuWheelModalState extends State<RandomMenuWheelModal> {
                         _isSpinning ? null : () => _spinWheel(activeMenus.length),
                     style: OutlinedButton.styleFrom(
                       minimumSize: const Size.fromHeight(48),
-                      foregroundColor: AppColors.primaryContainer,
-                      side: const BorderSide(color: AppColors.primaryContainer),
+                      foregroundColor: AppColors.textOnSurface,
+                      side: const BorderSide(color: AppColors.textOnSurface),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(9999),
                       ),
@@ -185,7 +190,7 @@ class _RandomMenuWheelModalState extends State<RandomMenuWheelModal> {
                     label: Text(
                       _isSpinning ? 'Mengacak...' : 'Acak Sekarang',
                       style: AppTypography.labelMd.copyWith(
-                        color: AppColors.primaryContainer,
+                        color: AppColors.textOnSurface,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -243,7 +248,10 @@ class _WheelMenuTile extends StatelessWidget {
               children: [
                 Text(
                   menu.name,
-                  style: AppTypography.headlineSm.copyWith(fontSize: 14),
+                  style: AppTypography.headlineSm.copyWith(
+                    fontSize: 14,
+                    color: AppColors.textOnSurface,
+                  ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),

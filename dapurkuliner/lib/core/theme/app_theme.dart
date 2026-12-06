@@ -6,60 +6,62 @@ import 'app_typography.dart';
 class AppTheme {
   AppTheme._();
 
-  static ThemeData get lightTheme {
+  static ThemeData get peakPathTheme {
     return ThemeData(
       useMaterial3: true,
-      brightness: Brightness.light,
-      scaffoldBackgroundColor: AppColors.surfaceBase,
-      canvasColor: AppColors.surfaceBase,
-      cardColor: AppColors.surfaceContainer,
-      colorScheme: const ColorScheme.light(
+      brightness: Brightness.dark,
+      scaffoldBackgroundColor: AppColors.background,
+      canvasColor: AppColors.background,
+      cardColor: AppColors.surface,
+      colorScheme: const ColorScheme.dark(
         primary: AppColors.primary,
-        onPrimary: AppColors.actionLight,
-        secondary: AppColors.secondary,
-        onSecondary: AppColors.actionLight,
-        surface: AppColors.surfaceContainer,
-        onSurface: AppColors.textPrimary,
+        onPrimary: AppColors.secondary,
+        secondary: AppColors.accent,
+        onSecondary: AppColors.secondary,
+        surface: AppColors.surface,
+        onSurface: AppColors.textOnSurface,
         error: AppColors.error,
-        onError: AppColors.actionLight,
+        onError: AppColors.textPrimary,
       ),
       appBarTheme: const AppBarTheme(
-        backgroundColor: AppColors.surfaceBase,
+        backgroundColor: Colors.transparent,
         foregroundColor: AppColors.textPrimary,
         surfaceTintColor: Colors.transparent,
-        systemOverlayStyle: SystemUiOverlayStyle.dark,
+        systemOverlayStyle: SystemUiOverlayStyle.light,
         elevation: 0,
         scrolledUnderElevation: 0,
       ),
       cardTheme: CardTheme(
-        color: AppColors.surfaceContainer,
+        color: AppColors.surface,
         elevation: 0,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
-          side: const BorderSide(color: AppColors.borderHairline, width: 1),
+          borderRadius: BorderRadius.circular(16),
+          side: const BorderSide(color: AppColors.borderOnSurface, width: 1),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: AppColors.surfaceElevated,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-        hintStyle: AppTypography.bodyMd.copyWith(color: AppColors.textSecondary),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        hintStyle: AppTypography.bodySm.copyWith(
+          color: AppColors.textSecondaryOnSurface,
+        ),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(9999),
-          borderSide: const BorderSide(color: AppColors.borderHairline, width: 1),
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: AppColors.borderOnSurface, width: 1),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(9999),
-          borderSide: const BorderSide(color: AppColors.borderHairline, width: 1),
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: AppColors.borderOnSurface, width: 1),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(9999),
-          borderSide: const BorderSide(color: AppColors.primaryContainer, width: 1.5),
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
         ),
       ),
       dividerTheme: const DividerThemeData(
-        color: AppColors.borderHairline,
+        color: AppColors.borderOnSurface,
         thickness: 1,
         space: 1,
       ),

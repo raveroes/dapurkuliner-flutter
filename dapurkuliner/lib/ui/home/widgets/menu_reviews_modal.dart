@@ -217,14 +217,13 @@ class _MenuReviewsModalState extends State<MenuReviewsModal> {
                               vertical: 3,
                             ),
                             decoration: BoxDecoration(
-                              color: AppColors.primaryContainer
-                                  .withValues(alpha: 0.16),
+                              color: AppColors.primary,
                               borderRadius: BorderRadius.circular(9999),
                             ),
                             child: Text(
                               widget.item.category,
                               style: AppTypography.labelSm.copyWith(
-                                color: AppColors.primaryContainer,
+                                color: AppColors.secondary,
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
@@ -232,7 +231,9 @@ class _MenuReviewsModalState extends State<MenuReviewsModal> {
                           const SizedBox(height: 6),
                           Text(
                             widget.item.name,
-                            style: AppTypography.headlineMd,
+                            style: AppTypography.headlineMd.copyWith(
+                              color: AppColors.textOnSurface,
+                            ),
                           ),
                         ],
                       ),
@@ -262,7 +263,7 @@ class _MenuReviewsModalState extends State<MenuReviewsModal> {
                 Text(
                   widget.item.formattedPrice,
                   style: AppTypography.headlineSm.copyWith(
-                    color: AppColors.primaryContainer,
+                    color: AppColors.textOnSurface,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -270,7 +271,10 @@ class _MenuReviewsModalState extends State<MenuReviewsModal> {
                   const SizedBox(height: 10),
                   Text(
                     widget.item.description,
-                    style: AppTypography.bodySm.copyWith(height: 1.45),
+                    style: AppTypography.bodyMd.copyWith(
+                      color: AppColors.textSecondaryOnSurface,
+                      height: 1.5,
+                    ),
                   ),
                 ],
                 const SizedBox(height: 14),
@@ -279,13 +283,13 @@ class _MenuReviewsModalState extends State<MenuReviewsModal> {
                   decoration: BoxDecoration(
                     color: AppColors.surfaceElevated,
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: AppColors.borderHairline),
+                    border: Border.all(color: AppColors.borderOnSurface),
                   ),
                   child: Row(
                     children: [
                       const Icon(
                         Icons.storefront,
-                        color: AppColors.primaryContainer,
+                        color: AppColors.textOnSurface,
                         size: 20,
                       ),
                       const SizedBox(width: 10),
@@ -295,8 +299,10 @@ class _MenuReviewsModalState extends State<MenuReviewsModal> {
                           children: [
                             Text(
                               widget.item.restaurantName,
-                              style: AppTypography.headlineSm
-                                  .copyWith(fontSize: 14),
+                              style: AppTypography.headlineSm.copyWith(
+                                fontSize: 14,
+                                color: AppColors.textOnSurface,
+                              ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -376,7 +382,10 @@ class _MenuReviewsModalState extends State<MenuReviewsModal> {
                     children: [
                       Text(
                         hasUserReview ? 'Perbarui Ulasan Anda' : 'Beri Ulasan',
-                        style: AppTypography.headlineSm.copyWith(fontSize: 15),
+                        style: AppTypography.headlineSm.copyWith(
+                          fontSize: 15,
+                          color: AppColors.textOnSurface,
+                        ),
                       ),
                       const SizedBox(height: 8),
                         Row(
@@ -397,8 +406,8 @@ class _MenuReviewsModalState extends State<MenuReviewsModal> {
                                 child: Icon(
                                   isSelected ? Icons.star : Icons.star_border,
                                   color: isSelected
-                                      ? AppColors.tertiary
-                                      : AppColors.textSecondary,
+                                      ? const Color(0xFF15803D)
+                                      : AppColors.textSecondaryOnSurface,
                                   size: 28,
                                 ),
                               ),
@@ -418,8 +427,8 @@ class _MenuReviewsModalState extends State<MenuReviewsModal> {
                             child: Text(
                               _ratingLabels[_selectedRating] ?? '',
                               style: AppTypography.labelMd.copyWith(
-                                color: AppColors.tertiary,
-                                fontWeight: FontWeight.w600,
+                                color: AppColors.textOnSurface,
+                                fontWeight: FontWeight.w700,
                               ),
                             ),
                           ),
@@ -428,12 +437,16 @@ class _MenuReviewsModalState extends State<MenuReviewsModal> {
                         TextField(
                           controller: _commentController,
                           maxLines: 3,
-                          style: AppTypography.bodyMd,
+                          style: AppTypography.bodyMd.copyWith(
+                            color: AppColors.textOnSurface,
+                          ),
                           decoration: InputDecoration(
                             hintText: 'Tulis pengalaman rasa & porsi menu ini...',
-                            hintStyle: AppTypography.bodySm,
+                            hintStyle: AppTypography.bodySm.copyWith(
+                              color: AppColors.textSecondaryOnSurface,
+                            ),
                             filled: true,
-                            fillColor: AppColors.surfaceContainer,
+                            fillColor: AppColors.surfaceElevated,
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(14),
                               borderSide: const BorderSide(
@@ -468,7 +481,10 @@ class _MenuReviewsModalState extends State<MenuReviewsModal> {
                   const SizedBox(height: 20),
                   Text(
                     'Ulasan Pembeli (${reviews.length})',
-                    style: AppTypography.headlineSm.copyWith(fontSize: 15),
+                    style: AppTypography.headlineSm.copyWith(
+                      fontSize: 15,
+                      color: AppColors.textOnSurface,
+                    ),
                   ),
                   const SizedBox(height: 12),
                   if (reviews.isEmpty)
@@ -520,15 +536,17 @@ class _MenuReviewsModalState extends State<MenuReviewsModal> {
                                   Expanded(
                                     child: Text(
                                       r.userName,
-                                      style: AppTypography.headlineSm
-                                          .copyWith(fontSize: 14),
+                                      style: AppTypography.headlineSm.copyWith(
+                                        fontSize: 14,
+                                        color: AppColors.textOnSurface,
+                                      ),
                                       overflow: TextOverflow.ellipsis,
                                     ),
                                   ),
                                   Text(
                                     _formatDate(r.createdAt),
                                     style: AppTypography.labelSm.copyWith(
-                                      color: AppColors.textSecondary,
+                                      color: AppColors.textSecondaryOnSurface,
                                     ),
                                   ),
                                 ],
@@ -543,8 +561,8 @@ class _MenuReviewsModalState extends State<MenuReviewsModal> {
                                         : Icons.star_border,
                                     size: 14,
                                     color: i < r.rating
-                                        ? AppColors.tertiary
-                                        : AppColors.textSecondary,
+                                        ? const Color(0xFF15803D)
+                                        : AppColors.textSecondaryOnSurface,
                                   ),
                                 ),
                               ),

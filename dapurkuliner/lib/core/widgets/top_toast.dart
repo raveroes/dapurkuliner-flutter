@@ -114,7 +114,7 @@ class _TopToastWidgetState extends State<_TopToastWidget>
   @override
   Widget build(BuildContext context) {
     final topOffset = MediaQuery.of(context).padding.top + 12;
-    final accentColor = widget.isError ? AppColors.error : AppColors.success;
+    final accentColor = widget.isError ? Colors.white : AppColors.textOnSurface;
 
     return Positioned(
       top: topOffset,
@@ -136,17 +136,18 @@ class _TopToastWidgetState extends State<_TopToastWidget>
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                 decoration: BoxDecoration(
                   color: widget.isError
-                      ? AppColors.errorContainer.withValues(alpha: 0.98)
-                      : AppColors.surfaceContainer.withValues(alpha: 0.98),
-                  borderRadius: BorderRadius.circular(14),
+                      ? const Color(0xFF7F1D1D)
+                      : AppColors.surface,
+                  borderRadius: BorderRadius.circular(16),
                   border: Border.all(
                     color: widget.isError
-                        ? AppColors.error.withValues(alpha: 0.35)
-                        : AppColors.borderHairline,
+                        ? AppColors.error.withValues(alpha: 0.6)
+                        : AppColors.primary,
+                    width: 1.5,
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.12),
+                      color: Colors.black.withValues(alpha: 0.3),
                       blurRadius: 16,
                       offset: const Offset(0, 6),
                     ),
@@ -158,7 +159,7 @@ class _TopToastWidgetState extends State<_TopToastWidget>
                       widget.isError
                           ? Icons.error_outline
                           : Icons.check_circle_outline,
-                      color: accentColor,
+                      color: widget.isError ? Colors.white : AppColors.success,
                       size: 20,
                     ),
                     const SizedBox(width: 10),
@@ -166,8 +167,8 @@ class _TopToastWidgetState extends State<_TopToastWidget>
                       child: Text(
                         widget.message,
                         style: AppTypography.bodySm.copyWith(
-                          color: AppColors.textPrimary,
-                          fontWeight: FontWeight.w500,
+                          color: accentColor,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
@@ -189,7 +190,9 @@ class _TopToastWidgetState extends State<_TopToastWidget>
                         child: Text(
                           widget.actionLabel!,
                           style: AppTypography.labelMd.copyWith(
-                            color: AppColors.primaryContainer,
+                            color: widget.isError
+                                ? AppColors.primary
+                                : AppColors.textOnSurface,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
